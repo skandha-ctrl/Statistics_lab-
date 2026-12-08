@@ -1,0 +1,2071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Continuous Probability Distributions: Industry Applications</title>
+<style>
+  /* ============================================================
+     DESIGN TOKENS
+     ============================================================ */
+  :root {
+    --bg:          #fcfbfa;
+    --surface:     #ffffff;
+    --surface-2:   #f7f5f4;
+    --border:      #e5dfdc;
+    --border-soft: #f0ebe9;
+    --text:        #2c2826;
+    --muted:       #6b625e;
+    --muted-2:     #a39b96;
+
+    --primary:      #369da4;
+    --primary-hover:#2b7d83;
+    --primary-soft: #eaf5f5;
+    --primary-text: #236c71;
+
+    --secondary:      #bf8276;
+    --secondary-hover:#a66e63;
+    --secondary-soft: #f7ecea;
+    --secondary-text: #8c564b;
+
+    --tertiary:      #a18e84;
+    --tertiary-hover:#87746a;
+    --tertiary-soft: #f3f0ee;
+    --tertiary-text: #6b5850;
+
+    --radius:      14px;
+    --radius-sm:   10px;
+    --shadow:      0 1px 2px rgba(44,40,38,.05), 0 10px 28px -16px rgba(44,40,38,.2);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 { margin: 0; line-height: 1.25; letter-spacing: -0.01em; }
+  p { margin: 0; }
+  a { color: inherit; text-decoration: none; }
+
+  .container {
+    width: 100%;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* ============================================================
+     HEADER / NAVIGATION
+     ============================================================ */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(255,255,255,.88);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .app-header .container {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-height: 66px;
+    flex-wrap: wrap;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-right: auto;
+  }
+
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 auto;
+    border-radius: 11px;
+    background: linear-gradient(135deg, var(--primary), #4eb8c0);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+    font-weight: 700;
+    box-shadow: 0 6px 16px -8px rgba(54,157,164,.9);
+  }
+
+  .brand-text { display: flex; flex-direction: column; }
+  .brand-title { font-size: 15px; font-weight: 700; letter-spacing: -0.015em; }
+  .brand-sub   { font-size: 11.5px; color: var(--muted); letter-spacing: .02em; }
+
+  .nav {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px;
+  }
+
+  .nav a {
+    padding: 7px 15px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+    transition: background .16s ease, color .16s ease;
+  }
+
+  .nav a:hover { color: var(--text); background: #fff; }
+
+  .nav a.is-active {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 6px 14px -8px rgba(54,157,164,.9);
+  }
+
+  /* ============================================================
+     PAGE SHELL
+     ============================================================ */
+  main { padding: 34px 0 64px; }
+  .page[hidden] { display: none; }
+
+  .module-head { margin-bottom: 22px; }
+
+  .module-head h2 {
+    font-size: clamp(22px, 3.2vw, 30px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
+  }
+
+  .module-head .lede { color: var(--muted); font-size: 15.5px; max-width: 700px; }
+
+  .grid-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+  /* ============================================================
+     PILLS
+     ============================================================ */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .045em;
+    text-transform: uppercase;
+    padding: 4px 11px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+
+  .pill-primary   { background: var(--primary-soft); color: var(--primary-text); }
+  .pill-secondary { background: var(--secondary-soft); color: var(--secondary-text); }
+  .pill-tertiary  { background: var(--tertiary-soft); color: var(--tertiary-text); }
+
+  /* ============================================================
+     HOME PAGE
+     ============================================================ */
+  .hero {
+    background: linear-gradient(135deg, #1c5c61 0%, #2b7d83 50%, var(--primary) 100%);
+    color: #fff;
+    border-radius: 20px;
+    padding: 46px 40px;
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 24px 50px -30px rgba(28,92,97,.8);
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: -90px;
+    top: -110px;
+    width: 330px;
+    height: 330px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,.15), transparent 68%);
+  }
+
+  .hero h1 {
+    font-size: clamp(26px, 4.2vw, 40px);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    margin-bottom: 14px;
+    max-width: 700px;
+  }
+
+  .hero p { color: #e0f2f3; font-size: 16px; max-width: 640px; }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted-2);
+    margin-bottom: 14px;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+  }
+
+  .module-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+
+  .module-card:hover {
+    transform: translateY(-3px);
+    border-color: #d6cfcb;
+    box-shadow: 0 18px 36px -22px rgba(44,40,38,.3);
+  }
+
+  .module-card-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 19px;
+    font-weight: 700;
+  }
+
+  .icon-primary   { background: var(--primary-soft); color: var(--primary); }
+  .icon-secondary { background: var(--secondary-soft); color: var(--secondary); }
+  .icon-tertiary  { background: var(--tertiary-soft); color: var(--tertiary); }
+
+  .module-card h3 { font-size: 17px; font-weight: 700; }
+
+  .module-card .card-sub {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--muted-2);
+  }
+
+  .module-card p { font-size: 14px; color: var(--muted); flex: 1; }
+
+  .card-link {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .module-card:hover .card-link { gap: 10px; }
+  .card-link span.arrow { transition: transform .18s ease; }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+  }
+
+  .step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 18px;
+  }
+
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    margin-bottom: 10px;
+  }
+
+  .step h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .step p  { font-size: 13px; color: var(--muted); }
+
+  /* ============================================================
+     PANELS & LAYOUT
+     ============================================================ */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+
+  .panel > h3 {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--muted-2);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel > h3::before {
+    content: "";
+    width: 3px;
+    height: 13px;
+    border-radius: 2px;
+    background: var(--primary);
+  }
+
+  .panel-secondary > h3::before { background: var(--secondary); }
+  .panel-tertiary > h3::before  { background: var(--tertiary); }
+
+  .problem-panel {
+    background: linear-gradient(180deg, #fbfcfc, #ffffff);
+    border-left: 4px solid var(--primary);
+    margin-bottom: 18px;
+  }
+
+  .problem-panel h3 { color: var(--text); font-size: 15px; text-transform: none; letter-spacing: 0; margin-bottom: 10px; }
+  .problem-panel h3::before { display: none; }
+
+  .problem-panel p { font-size: 14.5px; color: #4a423e; }
+  .problem-panel p + p { margin-top: 10px; }
+
+  .bullets {
+    margin: 12px 0 0;
+    padding-left: 18px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .bullets li { margin-bottom: 6px; }
+  .bullets li:last-child { margin-bottom: 0; }
+  .bullets strong { color: var(--text); }
+
+  /* ============================================================
+     FORM FIELDS
+     ============================================================ */
+  .field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field.full { grid-column: 1 / -1; }
+
+  .field label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #4a423e;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .field .unit {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted-2);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 0 6px;
+  }
+
+  .field input,
+  .field select {
+    width: 100%;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+  }
+
+  .field input:hover, .field select:hover { border-color: #d6cfcb; }
+
+  .field input:focus, .field select:focus {
+    background: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(54,157,164,.16);
+  }
+
+  .field .hint { font-size: 12px; color: var(--muted-2); }
+
+  /* ============================================================
+     FORMULA BLOCK
+     ============================================================ */
+  .formula {
+    background: var(--surface-2);
+    border: 1px dashed #d6cfcb;
+    border-radius: var(--radius-sm);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .formula-line {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 16px;
+    color: #3a3330;
+    text-align: center;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding: 2px 0;
+  }
+
+  .formula-line sub, .formula-line sup { font-size: 70%; }
+  .formula-line .fn { font-style: italic; }
+  .formula-line .op { color: var(--muted); padding: 0 2px; }
+
+  .formula-caption {
+    font-size: 12.5px;
+    color: var(--muted);
+    text-align: center;
+    font-family: inherit;
+  }
+
+  /* ============================================================
+     INTERACTIVE CALCULATION READOUTS
+     ============================================================ */
+  .readout-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+  }
+
+  .readout {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .readout-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--muted-2);
+  }
+
+  .readout-value {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    word-break: break-word;
+    line-height: 1.2;
+  }
+
+  .readout-sub {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .note {
+    margin-top: 14px;
+    font-size: 12.5px;
+    color: var(--muted);
+    background: var(--surface-2);
+    border: 1px dashed #d6cfcb;
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+  }
+
+  /* ============================================================
+     CANVAS
+     ============================================================ */
+  .canvas-wrap {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+
+  .viz-canvas {
+    display: block;
+    width: 100%;
+    height: 290px;
+  }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .legend-item { display: inline-flex; align-items: center; gap: 7px; }
+
+  .legend-swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    flex: 0 0 auto;
+  }
+
+  /* ============================================================
+     INTERPRETATION
+     ============================================================ */
+  .interpret p { font-size: 14px; color: #4a423e; }
+
+  .interpret-list {
+    margin: 12px 0 0;
+    padding-left: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .interpret-list li {
+    font-size: 13.5px;
+    color: var(--muted);
+    padding-left: 20px;
+    position: relative;
+  }
+
+  .interpret-list li::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 8px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--primary);
+    opacity: .7;
+  }
+
+  .interpret-list strong { color: var(--text); font-weight: 700; }
+
+  /* ============================================================
+     FOOTER
+     ============================================================ */
+  .app-footer {
+    border-top: 1px solid var(--border);
+    background: #fff;
+    padding: 22px 0;
+  }
+
+  .app-footer .container {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: var(--muted-2);
+  }
+
+  /* ============================================================
+     RESPONSIVE
+     ============================================================ */
+  @media (max-width: 920px) {
+    .grid-main { grid-template-columns: 1fr; }
+    .hero { padding: 34px 26px; }
+  }
+
+  @media (max-width: 620px) {
+    .field-grid { grid-template-columns: 1fr; }
+    .app-header .container { gap: 12px; }
+    .nav { width: 100%; justify-content: space-between; }
+    .nav a { padding: 7px 10px; font-size: 12.5px; }
+    .panel { padding: 18px; }
+    .viz-canvas { height: 240px; }
+  }
+
+  /* ============================================================
+     VISUAL REFRESH
+     ============================================================ */
+  :root {
+    --bg:          #f2f5fa;
+    --surface:     #ffffff;
+    --surface-2:   #f6f8fc;
+    --border:      #dce4ef;
+    --border-soft: #e9eef5;
+    --text:        #17263d;
+    --muted:       #5e6d82;
+    --muted-2:     #8290a3;
+    --primary:      #3478c8;
+    --primary-hover:#2863aa;
+    --primary-soft: #e9f2ff;
+    --primary-text: #285d9c;
+    --secondary:      #cc7556;
+    --secondary-hover:#b95f42;
+    --secondary-soft: #fff0e9;
+    --secondary-text: #914b35;
+    --tertiary:      #7866b4;
+    --tertiary-hover:#63519e;
+    --tertiary-soft: #f0edfb;
+    --tertiary-text: #55458d;
+    --radius:      18px;
+    --radius-sm:   12px;
+    --shadow:      0 2px 6px rgba(24, 47, 82, .04), 0 14px 32px -20px rgba(24, 47, 82, .22);
+  }
+
+  body {
+    background:
+      radial-gradient(ellipse at 12% 0%, rgba(52, 120, 200, .09), transparent 34rem),
+      var(--bg);
+  }
+
+  .app-header {
+    background: rgba(18, 33, 56, .96);
+    border-bottom-color: rgba(255, 255, 255, .1);
+    box-shadow: 0 8px 24px rgba(15, 31, 54, .16);
+  }
+
+  .brand-title { color: #f7f9fd; }
+  .brand-sub { color: #b7c5d8; }
+
+  .brand-mark {
+    background: linear-gradient(135deg, #3478c8, #54b4c5);
+    box-shadow: 0 7px 18px -8px rgba(72, 165, 205, .9);
+  }
+
+  .nav {
+    background: rgba(255, 255, 255, .07);
+    border-color: rgba(255, 255, 255, .14);
+  }
+
+  .nav a {
+    color: #c5d1e0;
+    transition: background .18s ease, color .18s ease, transform .18s ease;
+  }
+
+  .nav a:hover {
+    background: rgba(255, 255, 255, .1);
+    color: #fff;
+  }
+
+  .nav a.is-active {
+    background: #e5f1ff;
+    color: #214f87;
+    box-shadow: 0 5px 14px -8px rgba(0, 0, 0, .45);
+  }
+
+  .nav a:focus-visible,
+  .module-card:focus-visible,
+  .field input:focus-visible,
+  .field select:focus-visible {
+    outline: 3px solid #65d6d1;
+    outline-offset: 3px;
+  }
+
+  .hero {
+    background: linear-gradient(125deg, #172743 0%, #234d7c 56%, #3478a8 100%);
+    box-shadow: 0 24px 52px -30px rgba(28, 57, 97, .68);
+  }
+
+  .hero p { color: #e0eafa; }
+  .module-head h2 { color: #1d385d; }
+
+  .module-card,
+  .panel {
+    border-color: var(--border);
+    box-shadow: var(--shadow);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+
+  .module-card:hover {
+    transform: translateY(-4px);
+    border-color: #b8cce4;
+    box-shadow: 0 20px 38px -22px rgba(31, 71, 121, .32);
+  }
+
+  .step {
+    border-color: var(--border);
+    background: rgba(255, 255, 255, .78);
+    border-radius: var(--radius-sm);
+  }
+
+  .panel {
+    background: rgba(255, 255, 255, .96);
+  }
+
+  .problem-panel {
+    background: linear-gradient(135deg, #f3f8ff, #fff);
+  }
+
+  .field input,
+  .field select {
+    background: #f7f9fc;
+  }
+
+  .field input:focus,
+  .field select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(52, 120, 200, .14);
+  }
+
+  .formula {
+    background: linear-gradient(135deg, #f5f8ff, #fbfcff);
+    border-color: #d7e3f2;
+  }
+
+  .readout {
+    background: #f6f8fc;
+    border-color: #e2e9f2;
+  }
+
+  .canvas-wrap {
+    background: #f7f9fc;
+    border-color: #dce5f0;
+  }
+
+  .app-footer {
+    background: #17263d;
+    border-top-color: #263a57;
+  }
+
+  .app-footer .container { color: #b3c0d2; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER + NAVIGATION
+     ============================================================ -->
+<header class="app-header">
+  <div class="container">
+    <div class="brand">
+      <div class="brand-mark">∫</div>
+      <div class="brand-text">
+        <span class="brand-title">Continuous Probability Distributions</span>
+        <span class="brand-sub">Industry Applications · AIML</span>
+      </div>
+    </div>
+
+    <nav class="nav" id="main-nav" aria-label="Module navigation">
+      <a href="#/home"        data-route="home">Home</a>
+      <a href="#/normal"      data-route="normal">Normal</a>
+      <a href="#/exponential" data-route="exponential">Exponential</a>
+      <a href="#/clt"         data-route="clt">CLT</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ==========================================================
+       PAGE: HOME
+       ========================================================== -->
+  <section class="page" id="page-home" hidden>
+    <div class="container">
+      <div class="hero">
+        <h1>Continuous Probability Distributions in the Real World</h1>
+        <p>
+          Three interactive modules that connect the maths you learn in class to the
+          problems engineers and data scientists solve every day — from factory
+          tolerances to cloud autoscaling to warehouse throughput.
+        </p>
+      </div>
+
+      <p class="section-label">Choose a module</p>
+
+      <div class="card-grid">
+        <a class="module-card" href="#/normal">
+          <div class="module-card-icon icon-primary">N</div>
+          <span class="card-sub">Module 1 · Normal</span>
+          <h3>Manufacturing Quality Control</h3>
+          <p>Model the diameter of machined parts and estimate how many of them fall inside the customer's tolerance limits.</p>
+          <span class="card-link">Open module <span class="arrow">→</span></span>
+        </a>
+
+        <a class="module-card" href="#/exponential">
+          <div class="module-card-icon icon-secondary">e</div>
+          <span class="card-sub">Module 2 · Exponential</span>
+          <h3>Cloud Request Inter-arrival Time</h3>
+          <p>Model the time between incoming API requests and estimate the chance of waiting longer than a given threshold.</p>
+          <span class="card-link">Open module <span class="arrow">→</span></span>
+        </a>
+
+        <a class="module-card" href="#/clt">
+          <div class="module-card-icon icon-tertiary">x̄</div>
+          <span class="card-sub">Module 3 · CLT</span>
+          <h3>Warehouse Processing Time</h3>
+          <p>Watch the sample mean turn into a bell curve even when the underlying processing times are heavily skewed.</p>
+          <span class="card-link">Open module <span class="arrow">→</span></span>
+        </a>
+      </div>
+
+      <p class="section-label" style="margin-top:34px;">How each module works</p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h4>Read the problem</h4>
+          <p>A short industry scenario explains why the distribution matters.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h4>Set the inputs</h4>
+          <p>Adjust the parameters — mean, spread, rate, sample size.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h4>See the curve</h4>
+          <p>The chart updates to show the distribution and the relevant area.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <h4>Interpret</h4>
+          <p>A plain-language explanation tells you what the number means.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       PAGE: NORMAL DISTRIBUTION
+       ========================================================== -->
+  <section class="page" id="page-normal" hidden>
+    <div class="container">
+      <div class="module-head">
+        <span class="pill pill-primary">Module 1 · Normal Distribution</span>
+        <h2>Manufacturing Quality Control</h2>
+        <p class="lede">Model the diameter of machined parts and estimate how many fall inside the customer's tolerance limits.</p>
+      </div>
+
+      <div class="panel problem-panel">
+        <h3>Industry Problem</h3>
+        <p>
+          A bearing plant machines shafts to a target nominal diameter of <strong>10.00&nbsp;mm</strong>.
+          Even with a well-calibrated machine, the diameter of each shaft varies slightly
+          around the target. Engineers model that variation with a <strong>normal
+          distribution</strong> with mean&nbsp;μ and standard deviation&nbsp;σ.
+        </p>
+        <p>
+          The customer accepts only shafts whose diameter lies between a lower and an
+          upper specification limit. The quality team needs to know:
+        </p>
+        <ul class="bullets">
+          <li>What <strong>fraction of shafts is within spec</strong>?</li>
+          <li>How many parts will be <strong>scrapped or reworked</strong>?</li>
+          <li>What happens to the defect rate if the machine drifts (μ moves) or wears (σ grows)?</li>
+        </ul>
+      </div>
+
+      <div class="grid-main">
+        <div class="col">
+          <div class="panel">
+            <h3>Input Parameters</h3>
+            <div class="field-grid">
+              <div class="field">
+                <label for="normal-mu">Mean, μ <span class="unit">mm</span></label>
+                <input id="normal-mu" type="number" value="10.00" step="0.01" autocomplete="off" />
+                <span class="hint">Centre of the process distribution.</span>
+              </div>
+              <div class="field">
+                <label for="normal-sigma">Std. deviation, σ <span class="unit">mm</span></label>
+                <input id="normal-sigma" type="number" value="0.05" step="0.005" min="0.001" autocomplete="off" />
+                <span class="hint">Process spread — smaller is more consistent.</span>
+              </div>
+              <div class="field">
+                <label for="normal-lsl">Lower spec limit, LSL <span class="unit">mm</span></label>
+                <input id="normal-lsl" type="number" value="9.90" step="0.01" autocomplete="off" />
+                <span class="hint">Below this → rejected.</span>
+              </div>
+              <div class="field">
+                <label for="normal-usl">Upper spec limit, USL <span class="unit">mm</span></label>
+                <input id="normal-usl" type="number" value="10.10" step="0.01" autocomplete="off" />
+                <span class="hint">Above this → rejected.</span>
+              </div>
+              <div class="field full">
+                <label for="normal-x">Selected diameter, x <span class="unit">mm</span></label>
+                <input id="normal-x" type="number" value="10.00" step="0.01" autocomplete="off" />
+                <span class="hint">Point at which to evaluate the probability density.</span>
+              </div>
+            </div>
+            <div id="normal-error" class="note" style="display:none; color: #bf8276; border-color: #bf8276; background: #f7ecea;"></div>
+          </div>
+
+          <div class="panel">
+            <h3>Calculated Results</h3>
+            <div class="readout-grid">
+              <div class="readout">
+                <span class="readout-label">Density at x</span>
+                <span class="readout-value" id="normal-readout-pdf">—</span>
+              </div>
+              <div class="readout">
+                <span class="readout-label">P(LSL ≤ X ≤ USL)</span>
+                <span class="readout-value" id="normal-readout-in">—</span>
+              </div>
+              <div class="readout">
+                <span class="readout-label">P(X &lt; LSL)</span>
+                <span class="readout-value" id="normal-readout-below">—</span>
+              </div>
+              <div class="readout">
+                <span class="readout-label">P(X &gt; USL)</span>
+                <span class="readout-value" id="normal-readout-above">—</span>
+              </div>
+              <div class="readout full" style="grid-column: 1 / -1;">
+                <span class="readout-label">Expected Defective Rate</span>
+                <span class="readout-value" id="normal-readout-defect">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Formulas & Substitution</h3>
+            <div class="formula" id="normal-formulas" style="gap: 10px;"></div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="panel">
+            <h3>Dynamic Visualization</h3>
+            <div class="canvas-wrap">
+              <canvas id="normal-canvas" class="viz-canvas"></canvas>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-swatch" style="background:var(--primary);"></span> Density curve</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:rgba(54, 157, 164, 0.25);"></span> Acceptable area</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:rgba(191, 130, 118, 0.4);"></span> Defective tails</span>
+            </div>
+          </div>
+
+          <div class="panel interpret">
+            <h3>Interpretation of Results</h3>
+            <p id="normal-interpret-text"></p>
+            <ul class="interpret-list" id="normal-interpret-list"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       PAGE: EXPONENTIAL DISTRIBUTION
+       ========================================================== -->
+  <section class="page" id="page-exponential" hidden>
+    <div class="container">
+      <div class="module-head">
+        <span class="pill pill-secondary">Module 2 · Exponential Distribution</span>
+        <h2>Cloud Request Inter-arrival Time</h2>
+        <p class="lede">How long until the next API request arrives — and how often will it be too long?</p>
+      </div>
+
+      <div class="panel problem-panel" style="border-left-color: var(--secondary);">
+        <h3>Industry Problem</h3>
+        <p>
+          A cloud service receives requests at an average rate of <strong>λ requests per minute</strong>.
+          The time between two consecutive requests is a random variable, and traffic engineers model it with an <strong>exponential distribution</strong>.
+        </p>
+        <p>The platform team must size autoscaling rules and client timeouts. They need answers to questions like:</p>
+        <ul class="bullets">
+          <li>What is the <strong>average gap</strong> between requests?</li>
+          <li>What is the probability that the gap exceeds a given threshold — e.g., an unusually quiet period?</li>
+          <li>If the system has already been quiet for a while, what is the chance it stays quiet for even longer?</li>
+        </ul>
+        <p style="margin-top: 12px; font-size: 13px; color: var(--muted); font-style: italic;">
+          Note: This models the time <em>between</em> requests (inter-arrival time), not the time it takes for a server to respond to a request.
+          The model assumes a constant-rate Poisson arrival process.
+        </p>
+      </div>
+
+      <div class="grid-main">
+        <div class="col">
+          <div class="panel panel-secondary">
+            <h3>Input Parameters</h3>
+            <div class="field-grid">
+              <div class="field full">
+                <label for="exp-lambda">Arrival rate, λ <span class="unit">req / min</span></label>
+                <input id="exp-lambda" type="number" value="12" step="0.1" min="0.01" autocomplete="off" />
+                <span class="hint">Average number of requests per minute.</span>
+              </div>
+              <div class="field">
+                <label for="exp-t">Time threshold, t <span class="unit">sec</span></label>
+                <input id="exp-t" type="number" value="5" step="0.1" min="0" autocomplete="off" />
+                <span class="hint">Main threshold for P(T ≤ t) and P(T > t).</span>
+              </div>
+              <div class="field">
+                <label for="exp-t1">Conditional lower, t₁ <span class="unit">sec</span></label>
+                <input id="exp-t1" type="number" value="5" step="0.1" min="0" autocomplete="off" />
+                <span class="hint">Already waited this long.</span>
+              </div>
+              <div class="field">
+                <label for="exp-t2">Conditional upper, t₂ <span class="unit">sec</span></label>
+                <input id="exp-t2" type="number" value="10" step="0.1" min="0" autocomplete="off" />
+                <span class="hint">Wait at least this long in total.</span>
+              </div>
+            </div>
+            <div id="exp-error" class="note" style="display:none; color: #bf8276; border-color: #bf8276; background: #f7ecea;"></div>
+          </div>
+
+          <div class="panel panel-secondary">
+            <h3>Calculated Results</h3>
+            <div class="readout-grid">
+              <div class="readout">
+                <span class="readout-label">Mean gap, E[T]</span>
+                <span class="readout-value" id="exp-readout-mean">—</span>
+              </div>
+              <div class="readout">
+                <span class="readout-label">Variance</span>
+                <span class="readout-value" id="exp-readout-var">—</span>
+              </div>
+              <div class="readout">
+                <span class="readout-label">P(T ≤ t)</span>
+                <span class="readout-value" id="exp-readout-pt-less">—</span>
+              </div>
+              <div class="readout">
+                <span class="readout-label">P(T &gt; t)</span>
+                <span class="readout-value" id="exp-readout-pt-greater">—</span>
+              </div>
+              <div class="readout full" style="grid-column: 1 / -1;">
+                <span class="readout-label">P(T &gt; t₂ | T &gt; t₁)</span>
+                <span class="readout-value" id="exp-readout-cond">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel panel-secondary">
+            <h3>Formulas & Substitution</h3>
+            <div class="formula" id="exp-formulas" style="gap: 10px;"></div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="panel panel-secondary">
+            <h3>Dynamic Visualization</h3>
+            <div class="canvas-wrap">
+              <canvas id="exp-canvas" class="viz-canvas"></canvas>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-swatch" style="background:var(--secondary);"></span> Density curve</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:rgba(191, 130, 118, 0.25);"></span> P(T ≤ t)</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:rgba(161, 142, 132, 0.4);"></span> P(T &gt; t)</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:var(--primary);"></span> Mean</span>
+            </div>
+          </div>
+
+          <div class="panel panel-secondary interpret">
+            <h3>Interpretation of Results</h3>
+            <p id="exp-interpret-text"></p>
+            <ul class="interpret-list" id="exp-interpret-list"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       PAGE: CENTRAL LIMIT THEOREM
+       ========================================================== -->
+  <section class="page" id="page-clt" hidden>
+    <div class="container">
+      <div class="module-head">
+        <span class="pill pill-tertiary">Module 3 · Central Limit Theorem</span>
+        <h2>Warehouse Processing Time</h2>
+        <p class="lede">Why the average of many random tasks always looks like a bell curve.</p>
+      </div>
+
+      <div class="panel problem-panel" style="border-left-color: var(--tertiary);">
+        <h3>Industry Problem</h3>
+        <p>
+          A fulfilment warehouse records the time taken to pick and pack a single order. Individual times are <strong>highly skewed</strong>: most orders are quick, but a few take a very long time.
+        </p>
+        <p>Managers plan per <strong>batch of n orders</strong>. The Central Limit Theorem says that the <strong>average</strong> processing time of a batch is approximately normally distributed, even when individual times are not. That lets us predict batch averages and estimate service-level risks.</p>
+      </div>
+
+      <div class="grid-main">
+        <div class="col">
+          <div class="panel panel-tertiary">
+            <h3>Input Parameters</h3>
+            <div class="field-grid">
+              <div class="field">
+                <label for="clt-mu">Population mean, μ <span class="unit">min</span></label>
+                <input id="clt-mu" type="number" value="20" step="0.1" autocomplete="off" />
+                <span class="hint">Average time for one order.</span>
+              </div>
+              <div class="field">
+                <label for="clt-sigma">Population std. dev., σ <span class="unit">min</span></label>
+                <input id="clt-sigma" type="number" value="6" step="0.1" min="0.1" autocomplete="off" />
+                <span class="hint">Spread of single-order times.</span>
+              </div>
+              <div class="field">
+                <label for="clt-n">Sample size, n <span class="unit">orders</span></label>
+                <input id="clt-n" type="number" value="36" step="1" min="1" max="500" autocomplete="off" />
+                <span class="hint">Orders averaged per batch.</span>
+              </div>
+              <div class="field">
+                <label for="clt-lower">Lower threshold, x̄₁ <span class="unit">min</span></label>
+                <input id="clt-lower" type="number" value="18" step="0.1" autocomplete="off" />
+                <span class="hint">Lower bound for sample mean.</span>
+              </div>
+              <div class="field">
+                <label for="clt-upper">Upper threshold, x̄₂ <span class="unit">min</span></label>
+                <input id="clt-upper" type="number" value="22" step="0.1" autocomplete="off" />
+                <span class="hint">Upper bound for sample mean.</span>
+              </div>
+            </div>
+            <div id="clt-error" class="note" style="display:none; color: #bf8276; border-color: #bf8276; background: #f7ecea;"></div>
+          </div>
+
+          <div class="panel panel-tertiary">
+            <h3>Calculated Results</h3>
+            <div class="readout-grid">
+              <div class="readout">
+                <span class="readout-label">Mean of X̄</span>
+                <span class="readout-value" id="clt-readout-mean">—</span>
+              </div>
+              <div class="readout">
+                <span class="readout-label">Standard error</span>
+                <span class="readout-value" id="clt-readout-se">—</span>
+              </div>
+              <div class="readout">
+                <span class="readout-label">Variance of X̄</span>
+                <span class="readout-value" id="clt-readout-var">—</span>
+              </div>
+              <div class="readout">
+                <span class="readout-label">P(X̄ &lt; x̄₁)</span>
+                <span class="readout-value" id="clt-readout-less">—</span>
+              </div>
+              <div class="readout">
+                <span class="readout-label">P(x̄₁ ≤ X̄ ≤ x̄₂)</span>
+                <span class="readout-value" id="clt-readout-between">—</span>
+              </div>
+              <div class="readout">
+                <span class="readout-label">P(X̄ &gt; x̄₂)</span>
+                <span class="readout-value" id="clt-readout-greater">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel panel-tertiary">
+            <h3>Formulas & Substitution</h3>
+            <div class="formula" id="clt-formulas" style="gap: 10px;"></div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="panel panel-tertiary">
+            <h3>Dynamic Visualization</h3>
+            <div class="canvas-wrap">
+              <canvas id="clt-canvas" class="viz-canvas"></canvas>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-swatch" style="background:var(--tertiary);"></span> Current n curve</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:rgba(161,142,132,0.25);"></span> P(x̄₁ ≤ X̄ ≤ x̄₂)</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:rgba(191,130,118,0.3);"></span> Tails</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#369da4;"></span> Mean μ</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#a39b96; opacity:0.6;"></span> n=4, n=16 curves</span>
+            </div>
+          </div>
+
+          <div class="panel panel-tertiary interpret">
+            <h3>Interpretation of Results</h3>
+            <p id="clt-interpret-text"></p>
+            <ul class="interpret-list" id="clt-interpret-list"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="app-footer">
+  <div class="container">
+    <span>Continuous Probability Distributions · Industry Applications</span>
+    <span>Educational demo for undergraduate AIML students</span>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   MATH UTILITIES
+   ============================================================ */
+function erf(x) {
+  var sign = (x >= 0) ? 1 : -1;
+  x = Math.abs(x);
+  var a1 = 0.254829592;
+  var a2 = -0.284496736;
+  var a3 = 1.421413741;
+  var a4 = -1.453152027;
+  var a5 = 1.061405429;
+  var p  = 0.3275911;
+  var t = 1.0 / (1.0 + p * x);
+  var y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+  return sign * y;
+}
+
+function normalCDF(x, mu, sigma) {
+  return 0.5 * (1 + erf((x - mu) / (sigma * Math.sqrt(2))));
+}
+
+function normalPDF(x, mu, sigma) {
+  return (1 / (sigma * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - mu) / sigma, 2));
+}
+
+/* ============================================================
+   HASH ROUTER
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var ROUTES = ["home", "normal", "exponential", "clt"];
+  var TITLES = {
+    home:        "Continuous Probability Distributions: Industry Applications",
+    normal:      "Normal Distribution — Manufacturing Quality Control",
+    exponential: "Exponential Distribution — Cloud Request Inter-arrival Time",
+    clt:         "Central Limit Theorem — Warehouse Processing Time"
+  };
+
+  var pages  = document.querySelectorAll(".page");
+  var navLinks = document.querySelectorAll("#main-nav a[data-route]");
+
+  function currentRoute() {
+    var hash = window.location.hash.replace(/^#\/?/, "").trim();
+    return ROUTES.indexOf(hash) !== -1 ? hash : "home";
+  }
+
+  function render(route) {
+    for (var i = 0; i < pages.length; i++) {
+      var page = pages[i];
+      page.hidden = page.id !== "page-" + route;
+    }
+
+    for (var j = 0; j < navLinks.length; j++) {
+      var link = navLinks[j];
+      var active = link.getAttribute("data-route") === route;
+      link.classList.toggle("is-active", active);
+      if (active) {
+        link.setAttribute("aria-current", "page");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    }
+
+    document.title = TITLES[route] || TITLES.home;
+    window.scrollTo({ top: 0, behavior: "auto" });
+
+    requestAnimationFrame(redrawVisibleCanvases);
+  }
+
+  window.addEventListener("hashchange", function () {
+    render(currentRoute());
+  });
+
+  /* ==========================================================
+     IDLE CANVAS DRAWING (Scaffolding modules)
+     ========================================================== */
+  function drawIdleCanvas(canvas) {
+    var rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    var dpr = window.devicePixelRatio || 1;
+    canvas.width  = Math.round(rect.width  * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    var W = rect.width;
+    var H = rect.height;
+    var pad = { top: 18, right: 18, bottom: 34, left: 46 };
+    var plotW = W - pad.left - pad.right;
+    var plotH = H - pad.top - pad.bottom;
+    if (plotW <= 0 || plotH <= 0) return;
+
+    ctx.fillStyle = "#f7f5f4";
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "#f0ebe9";
+    ctx.lineWidth = 1;
+    for (var r = 0; r <= 5; r++) {
+      var y = pad.top + (plotH * r) / 5;
+      ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + plotW, y); ctx.stroke();
+    }
+    for (var c = 0; c <= 6; c++) {
+      var x = pad.left + (plotW * c) / 6;
+      ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, pad.top + plotH); ctx.stroke();
+    }
+
+    ctx.strokeStyle = "#d6cfcb";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, pad.top);
+    ctx.lineTo(pad.left, pad.top + plotH);
+    ctx.lineTo(pad.left + plotW, pad.top + plotH);
+    ctx.stroke();
+
+    ctx.fillStyle = "#a39b96";
+    ctx.font = "600 13px system-ui, -apple-system, Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(canvas.getAttribute("data-label") || "Chart renders here", pad.left + plotW / 2, pad.top + plotH / 2);
+  }
+
+  /* ==========================================================
+     NORMAL DISTRIBUTION MODULE
+     ========================================================== */
+  function updateNormalModule() {
+    const mu = parseFloat(document.getElementById("normal-mu").value);
+    const sigma = parseFloat(document.getElementById("normal-sigma").value);
+    const lsl = parseFloat(document.getElementById("normal-lsl").value);
+    const usl = parseFloat(document.getElementById("normal-usl").value);
+    const x = parseFloat(document.getElementById("normal-x").value);
+    
+    const errorDiv = document.getElementById("normal-error");
+    
+    let error = null;
+    if (isNaN(mu) || isNaN(sigma) || isNaN(lsl) || isNaN(usl) || isNaN(x)) {
+      error = "All inputs must be valid numbers.";
+    } else if (sigma <= 0) {
+      error = "Standard deviation (σ) must be strictly positive.";
+    } else if (lsl >= usl) {
+      error = "Lower limit must be strictly less than upper limit.";
+    }
+    
+    if (error) {
+      errorDiv.textContent = error;
+      errorDiv.style.display = "block";
+      document.querySelectorAll("#page-normal .readout-value").forEach(el => el.textContent = "—");
+      document.getElementById("normal-formulas").innerHTML = "<div style='color:var(--muted); text-align:center; padding: 20px;'>Fix input errors to see formulas.</div>";
+      document.getElementById("normal-interpret-text").innerHTML = "Please correct the input errors above.";
+      document.getElementById("normal-interpret-list").innerHTML = "";
+      const canvas = document.getElementById("normal-canvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+    
+    errorDiv.style.display = "none";
+    
+    const pdf_x = normalPDF(x, mu, sigma);
+    const cdf_lsl = normalCDF(lsl, mu, sigma);
+    const cdf_usl = normalCDF(usl, mu, sigma);
+    const p_in = cdf_usl - cdf_lsl;
+    const p_below = cdf_lsl;
+    const p_above = 1 - cdf_usl;
+    const defect_rate = p_below + p_above;
+    
+    document.getElementById("normal-readout-pdf").innerHTML = `${pdf_x.toFixed(4)}<br><span class="readout-sub">/mm</span>`;
+    document.getElementById("normal-readout-in").innerHTML = `${(p_in * 100).toFixed(2)}%<br><span class="readout-sub">(${p_in.toFixed(4)})</span>`;
+    document.getElementById("normal-readout-below").innerHTML = `${(p_below * 100).toFixed(2)}%<br><span class="readout-sub">(${p_below.toFixed(4)})</span>`;
+    document.getElementById("normal-readout-above").innerHTML = `${(p_above * 100).toFixed(2)}%<br><span class="readout-sub">(${p_above.toFixed(4)})</span>`;
+    document.getElementById("normal-readout-defect").innerHTML = `${(defect_rate * 100).toFixed(2)}%<br><span class="readout-sub">(${defect_rate.toFixed(4)})</span>`;
+    
+    const z_lsl = (lsl - mu) / sigma;
+    const z_usl = (usl - mu) / sigma;
+    document.getElementById("normal-formulas").innerHTML = `
+      <div class="formula-line">
+        <span class="fn">f</span>(x) <span class="op">=</span> 1 / (σ√(2π)) · e<sup>−(x − μ)² / (2σ²)</sup>
+      </div>
+      <div class="formula-line" style="font-size: 13px; color: var(--muted); margin-top: -6px;">
+        f(${x.toFixed(2)}) = 1 / (${sigma.toFixed(3)}√(2π)) · e<sup>−(${x.toFixed(2)} − ${mu.toFixed(2)})² / (2·${sigma.toFixed(3)}²)</sup> = <strong>${pdf_x.toFixed(4)} /mm</strong>
+      </div>
+      <div style="height: 1px; background: var(--border); margin: 8px 0;"></div>
+      <div class="formula-line">
+        z<sub>LSL</sub> <span class="op">=</span> (${lsl.toFixed(2)} − ${mu.toFixed(2)}) / ${sigma.toFixed(3)} = ${z_lsl.toFixed(3)}
+      </div>
+      <div class="formula-line">
+        z<sub>USL</sub> <span class="op">=</span> (${usl.toFixed(2)} − ${mu.toFixed(2)}) / ${sigma.toFixed(3)} = ${z_usl.toFixed(3)}
+      </div>
+      <div class="formula-line">
+        P(LSL ≤ X ≤ USL) <span class="op">=</span> Φ(${z_usl.toFixed(3)}) − Φ(${z_lsl.toFixed(3)}) = <strong>${p_in.toFixed(4)}</strong>
+      </div>
+      <div class="formula-line">
+        P(X &lt; LSL) <span class="op">=</span> Φ(${z_lsl.toFixed(3)}) = <strong>${p_below.toFixed(4)}</strong>
+      </div>
+      <div class="formula-line">
+        P(X &gt; USL) <span class="op">=</span> 1 − Φ(${z_usl.toFixed(3)}) = <strong>${p_above.toFixed(4)}</strong>
+      </div>
+    `;
+    
+    document.getElementById("normal-interpret-text").innerHTML = `
+      The process is centred at <strong>μ = ${mu.toFixed(2)} mm</strong> with a spread of <strong>σ = ${sigma.toFixed(3)} mm</strong>.
+      The specification limits are <strong>${lsl.toFixed(2)} mm</strong> and <strong>${usl.toFixed(2)} mm</strong>.
+      About <strong>${(p_in * 100).toFixed(2)}%</strong> of the shafts will meet the customer's requirement.
+    `;
+    
+    document.getElementById("normal-interpret-list").innerHTML = `
+      <li><strong>Within spec (${(p_in * 100).toFixed(2)}%)</strong> — the share of parts the customer will accept.</li>
+      <li><strong>Below LSL (${(p_below * 100).toFixed(2)}%)</strong> — shafts that are too thin (scrap).</li>
+      <li><strong>Above USL (${(p_above * 100).toFixed(2)}%)</strong> — shafts that are too thick (rework).</li>
+      <li><strong>Total defective rate (${(defect_rate * 100).toFixed(2)}%)</strong> — the combined percentage of scrap and rework.</li>
+      <li>Moving <strong>μ</strong> towards a limit, or increasing <strong>σ</strong>, will expand the defective tails.</li>
+    `;
+    
+    const canvas = document.getElementById("normal-canvas");
+    drawNormalCanvas(canvas, mu, sigma, lsl, usl, x);
+  }
+
+  function drawNormalCanvas(canvas, mu, sigma, lsl, usl, x) {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    const W = rect.width;
+    const H = rect.height;
+    const pad = { top: 30, right: 20, bottom: 40, left: 50 };
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+
+    const minX = Math.min(mu - 4*sigma, lsl - 0.5*sigma, x - sigma);
+    const maxX = Math.max(mu + 4*sigma, usl + 0.5*sigma, x + sigma);
+    const rangeX = maxX - minX;
+    const yMax = normalPDF(mu, mu, sigma) * 1.15;
+
+    const mapX = (val) => pad.left + ((val - minX) / rangeX) * plotW;
+    const mapY = (val) => pad.top + plotH - (val / yMax) * plotH;
+
+    ctx.fillStyle = "#f7f5f4";
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "#f0ebe9";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      let y = pad.top + (plotH * i) / 5;
+      ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + plotW, y); ctx.stroke();
+    }
+    for (let i = 0; i <= 6; i++) {
+      let xPos = pad.left + (plotW * i) / 6;
+      ctx.beginPath(); ctx.moveTo(xPos, pad.top); ctx.lineTo(xPos, pad.top + plotH); ctx.stroke();
+    }
+
+    ctx.strokeStyle = "#d6cfcb";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, pad.top);
+    ctx.lineTo(pad.left, pad.top + plotH);
+    ctx.lineTo(pad.left + plotW, pad.top + plotH);
+    ctx.stroke();
+
+    const drawShadedRegion = (start, end, color) => {
+      if (start >= end) return;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(mapX(start), mapY(0));
+      for (let px = mapX(start); px <= mapX(end); px++) {
+        const val = minX + ((px - pad.left) / plotW) * rangeX;
+        ctx.lineTo(px, mapY(normalPDF(val, mu, sigma)));
+      }
+      ctx.lineTo(mapX(end), mapY(0));
+      ctx.fill();
+    };
+
+    drawShadedRegion(minX, lsl, "rgba(191, 130, 118, 0.4)");
+    drawShadedRegion(usl, maxX, "rgba(191, 130, 118, 0.4)");
+    drawShadedRegion(lsl, usl, "rgba(54, 157, 164, 0.25)");
+
+    ctx.strokeStyle = "#369da4";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let px = 0; px <= plotW; px++) {
+      const val = minX + (px / plotW) * rangeX;
+      const yVal = normalPDF(val, mu, sigma);
+      if (px === 0) ctx.moveTo(pad.left + px, mapY(yVal));
+      else ctx.lineTo(pad.left + px, mapY(yVal));
+    }
+    ctx.stroke();
+
+    const drawMarker = (val, label, color, isDashed) => {
+      const px = mapX(val);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      if (isDashed) ctx.setLineDash([5, 4]);
+      else ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(px, pad.top);
+      ctx.lineTo(px, pad.top + plotH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      
+      ctx.fillStyle = color;
+      ctx.font = "bold 12px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(label, px, pad.top - 6);
+    };
+
+    drawMarker(lsl, "LSL", "#bf8276", true);
+    drawMarker(usl, "USL", "#bf8276", true);
+    drawMarker(mu, "μ", "#369da4", false);
+    drawMarker(x, "x", "#a18e84", true);
+
+    ctx.fillStyle = "#a39b96";
+    ctx.font = "11px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    const tickCount = 6;
+    for (let i = 0; i <= tickCount; i++) {
+      const val = minX + (rangeX * i) / tickCount;
+      const px = mapX(val);
+      ctx.fillText(val.toFixed(2), px, pad.top + plotH + 8);
+    }
+  }
+
+  /* ==========================================================
+     EXPONENTIAL DISTRIBUTION MODULE
+     ========================================================== */
+  function updateExponentialModule() {
+    const lambdaPerMin = parseFloat(document.getElementById("exp-lambda").value);
+    const t_sec = parseFloat(document.getElementById("exp-t").value);
+    const t1_sec = parseFloat(document.getElementById("exp-t1").value);
+    const t2_sec = parseFloat(document.getElementById("exp-t2").value);
+    
+    const errorDiv = document.getElementById("exp-error");
+    
+    let error = null;
+    if (isNaN(lambdaPerMin) || isNaN(t_sec) || isNaN(t1_sec) || isNaN(t2_sec)) {
+      error = "All inputs must be valid numbers.";
+    } else if (lambdaPerMin <= 0) {
+      error = "Arrival rate (λ) must be strictly positive.";
+    } else if (t_sec < 0 || t1_sec < 0 || t2_sec < 0) {
+      error = "Time thresholds cannot be negative.";
+    } else if (t2_sec < t1_sec) {
+      error = "Conditional upper threshold (t₂) must be greater than or equal to the lower threshold (t₁).";
+    }
+    
+    if (error) {
+      errorDiv.textContent = error;
+      errorDiv.style.display = "block";
+      document.querySelectorAll("#page-exponential .readout-value").forEach(el => el.textContent = "—");
+      document.getElementById("exp-formulas").innerHTML = "<div style='color:var(--muted); text-align:center; padding: 20px;'>Fix input errors to see formulas.</div>";
+      document.getElementById("exp-interpret-text").innerHTML = "Please correct the input errors above.";
+      document.getElementById("exp-interpret-list").innerHTML = "";
+      const canvas = document.getElementById("exp-canvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+    
+    errorDiv.style.display = "none";
+    
+    const lambdaPerSec = lambdaPerMin / 60;
+    const mean_sec = 1 / lambdaPerSec;
+    const var_sec = 1 / (lambdaPerSec * lambdaPerSec);
+    
+    const p_less = 1 - Math.exp(-lambdaPerSec * t_sec);
+    const p_greater = Math.exp(-lambdaPerSec * t_sec);
+    const p_cond = Math.exp(-lambdaPerSec * (t2_sec - t1_sec));
+    
+    document.getElementById("exp-readout-mean").innerHTML = `${mean_sec.toFixed(2)}<br><span class="readout-sub">sec</span>`;
+    document.getElementById("exp-readout-var").innerHTML = `${var_sec.toFixed(2)}<br><span class="readout-sub">sec²</span>`;
+    document.getElementById("exp-readout-pt-less").innerHTML = `${(p_less * 100).toFixed(2)}%<br><span class="readout-sub">(${p_less.toFixed(4)})</span>`;
+    document.getElementById("exp-readout-pt-greater").innerHTML = `${(p_greater * 100).toFixed(2)}%<br><span class="readout-sub">(${p_greater.toFixed(4)})</span>`;
+    document.getElementById("exp-readout-cond").innerHTML = `${(p_cond * 100).toFixed(2)}%<br><span class="readout-sub">(${p_cond.toFixed(4)})</span>`;
+    
+    document.getElementById("exp-formulas").innerHTML = `
+      <div class="formula-line">
+        <span class="fn">f</span>(t) <span class="op">=</span> λ e<sup>−λt</sup>
+      </div>
+      <div class="formula-line" style="font-size: 13px; color: var(--muted); margin-top: -6px;">
+        (λ in req/sec = ${lambdaPerMin} / 60 = ${lambdaPerSec.toFixed(4)})
+      </div>
+      <div style="height: 1px; background: var(--border); margin: 8px 0;"></div>
+      <div class="formula-line">
+        E[T] <span class="op">=</span> 1 / λ = 1 / ${lambdaPerSec.toFixed(4)} = ${mean_sec.toFixed(2)} sec
+      </div>
+      <div class="formula-line">
+        Var(T) <span class="op">=</span> 1 / λ² = 1 / ${(lambdaPerSec * lambdaPerSec).toFixed(6)} = ${var_sec.toFixed(2)} sec²
+      </div>
+      <div style="height: 1px; background: var(--border); margin: 8px 0;"></div>
+      <div class="formula-line">
+        P(T ≤ ${t_sec}) <span class="op">=</span> 1 − e<sup>−${lambdaPerSec.toFixed(4)} × ${t_sec}</sup> = <strong>${p_less.toFixed(4)}</strong>
+      </div>
+      <div class="formula-line">
+        P(T &gt; ${t_sec}) <span class="op">=</span> e<sup>−${lambdaPerSec.toFixed(4)} × ${t_sec}</sup> = <strong>${p_greater.toFixed(4)}</strong>
+      </div>
+      <div class="formula-line">
+        P(T &gt; ${t2_sec} | T &gt; ${t1_sec}) <span class="op">=</span> e<sup>−${lambdaPerSec.toFixed(4)} × (${t2_sec} − ${t1_sec})</sup> = <strong>${p_cond.toFixed(4)}</strong>
+      </div>
+    `;
+    
+    document.getElementById("exp-interpret-text").innerHTML = `
+      With an arrival rate of <strong>λ = ${lambdaPerMin} requests/min</strong>, the average time between requests is <strong>${mean_sec.toFixed(2)} seconds</strong>.
+      The exponential distribution is right-skewed: short gaps are common, but long quiet periods are possible.
+    `;
+    
+    document.getElementById("exp-interpret-list").innerHTML = `
+      <li><strong>P(T ≤ ${t_sec}s) = ${(p_less * 100).toFixed(2)}%</strong> — the chance a request arrives within ${t_sec} seconds of the previous one.</li>
+      <li><strong>P(T &gt; ${t_sec}s) = ${(p_greater * 100).toFixed(2)}%</strong> — the chance the system stays idle for more than ${t_sec} seconds.</li>
+      <li><strong>Memoryless property:</strong> if the system has already been quiet for ${t1_sec} seconds, the chance it stays quiet for at least ${t2_sec} seconds in total is <strong>${(p_cond * 100).toFixed(2)}%</strong>. The system does not "remember" the wait so far.</li>
+      <li><strong>Note:</strong> This models the time <em>between</em> requests (inter-arrival time), not the time to process a request (response time).</li>
+    `;
+    
+    const canvas = document.getElementById("exp-canvas");
+    drawExponentialCanvas(canvas, lambdaPerSec, t_sec, t1_sec, t2_sec, mean_sec);
+  }
+
+  function drawExponentialCanvas(canvas, lambdaSec, t_sec, t1_sec, t2_sec, mean_sec) {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    const W = rect.width;
+    const H = rect.height;
+    const pad = { top: 30, right: 20, bottom: 40, left: 50 };
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+
+    const maxX = Math.max(t2_sec * 1.2, mean_sec * 4, t_sec * 1.5, 1);
+    const minX = 0;
+    const rangeX = maxX - minX;
+    const yMax = lambdaSec * 1.15;
+
+    const mapX = (val) => pad.left + ((val - minX) / rangeX) * plotW;
+    const mapY = (val) => pad.top + plotH - (val / yMax) * plotH;
+
+    ctx.fillStyle = "#f7f5f4";
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "#f0ebe9";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      let y = pad.top + (plotH * i) / 5;
+      ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + plotW, y); ctx.stroke();
+    }
+    for (let i = 0; i <= 6; i++) {
+      let xPos = pad.left + (plotW * i) / 6;
+      ctx.beginPath(); ctx.moveTo(xPos, pad.top); ctx.lineTo(xPos, pad.top + plotH); ctx.stroke();
+    }
+
+    ctx.strokeStyle = "#d6cfcb";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, pad.top);
+    ctx.lineTo(pad.left, pad.top + plotH);
+    ctx.lineTo(pad.left + plotW, pad.top + plotH);
+    ctx.stroke();
+
+    const drawShadedRegion = (start, end, color) => {
+      if (start >= end) return;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(mapX(start), mapY(0));
+      for (let px = mapX(start); px <= mapX(end); px++) {
+        const val = minX + ((px - pad.left) / plotW) * rangeX;
+        const density = lambdaSec * Math.exp(-lambdaSec * val);
+        ctx.lineTo(px, mapY(density));
+      }
+      ctx.lineTo(mapX(end), mapY(0));
+      ctx.fill();
+    };
+
+    drawShadedRegion(0, t_sec, "rgba(191, 130, 118, 0.25)");
+    drawShadedRegion(t_sec, maxX, "rgba(161, 142, 132, 0.4)");
+
+    ctx.strokeStyle = "#bf8276";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let px = 0; px <= plotW; px++) {
+      const val = minX + (px / plotW) * rangeX;
+      const density = lambdaSec * Math.exp(-lambdaSec * val);
+      if (px === 0) ctx.moveTo(pad.left + px, mapY(density));
+      else ctx.lineTo(pad.left + px, mapY(density));
+    }
+    ctx.stroke();
+
+    const drawMarker = (val, label, color, isDashed) => {
+      const px = mapX(val);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      if (isDashed) ctx.setLineDash([5, 4]);
+      else ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(px, pad.top);
+      ctx.lineTo(px, pad.top + plotH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      
+      ctx.fillStyle = color;
+      ctx.font = "bold 12px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(label, px, pad.top - 6);
+    };
+
+    drawMarker(t_sec, "t", "#bf8276", false);
+    drawMarker(t1_sec, "t₁", "#a18e84", true);
+    drawMarker(t2_sec, "t₂", "#a18e84", true);
+    drawMarker(mean_sec, "mean", "#369da4", true);
+
+    ctx.fillStyle = "#a39b96";
+    ctx.font = "11px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    const tickCount = 6;
+    for (let i = 0; i <= tickCount; i++) {
+      const val = minX + (rangeX * i) / tickCount;
+      const px = mapX(val);
+      ctx.fillText(val.toFixed(1), px, pad.top + plotH + 8);
+    }
+  }
+
+  /* ==========================================================
+     CENTRAL LIMIT THEOREM MODULE
+     ========================================================== */
+  function updateCLTModule() {
+    const mu = parseFloat(document.getElementById("clt-mu").value);
+    const sigma = parseFloat(document.getElementById("clt-sigma").value);
+    const n = parseInt(document.getElementById("clt-n").value, 10);
+    const lower = parseFloat(document.getElementById("clt-lower").value);
+    const upper = parseFloat(document.getElementById("clt-upper").value);
+
+    const errorDiv = document.getElementById("clt-error");
+
+    let error = null;
+    if (isNaN(mu) || isNaN(sigma) || isNaN(n) || isNaN(lower) || isNaN(upper)) {
+      error = "All inputs must be valid numbers.";
+    } else if (sigma <= 0) {
+      error = "Standard deviation (σ) must be strictly positive.";
+    } else if (n <= 0 || !Number.isInteger(n)) {
+      error = "Sample size (n) must be a positive integer.";
+    } else if (lower >= upper) {
+      error = "Lower threshold must be strictly less than upper threshold.";
+    }
+
+    if (error) {
+      errorDiv.textContent = error;
+      errorDiv.style.display = "block";
+      document.querySelectorAll("#page-clt .readout-value").forEach(el => el.textContent = "—");
+      document.getElementById("clt-formulas").innerHTML = "<div style='color:var(--muted); text-align:center; padding: 20px;'>Fix input errors to see formulas.</div>";
+      document.getElementById("clt-interpret-text").innerHTML = "Please correct the input errors above.";
+      document.getElementById("clt-interpret-list").innerHTML = "";
+      const canvas = document.getElementById("clt-canvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+
+    errorDiv.style.display = "none";
+
+    const se = sigma / Math.sqrt(n);
+    const varXbar = (sigma * sigma) / n;
+    const zLower = (lower - mu) / se;
+    const zUpper = (upper - mu) / se;
+
+    const pLess = normalCDF(lower, mu, se);
+    const pBetween = normalCDF(upper, mu, se) - normalCDF(lower, mu, se);
+    const pGreater = 1 - normalCDF(upper, mu, se);
+
+    document.getElementById("clt-readout-mean").innerHTML = `${mu.toFixed(2)}<br><span class="readout-sub">min</span>`;
+    document.getElementById("clt-readout-se").innerHTML = `${se.toFixed(3)}<br><span class="readout-sub">min</span>`;
+    document.getElementById("clt-readout-var").innerHTML = `${varXbar.toFixed(3)}<br><span class="readout-sub">min²</span>`;
+    document.getElementById("clt-readout-less").innerHTML = `${(pLess * 100).toFixed(2)}%<br><span class="readout-sub">(${pLess.toFixed(4)})</span>`;
+    document.getElementById("clt-readout-between").innerHTML = `${(pBetween * 100).toFixed(2)}%<br><span class="readout-sub">(${pBetween.toFixed(4)})</span>`;
+    document.getElementById("clt-readout-greater").innerHTML = `${(pGreater * 100).toFixed(2)}%<br><span class="readout-sub">(${pGreater.toFixed(4)})</span>`;
+
+    document.getElementById("clt-formulas").innerHTML = `
+      <div class="formula-line">
+        X̄ <span class="op">≈</span> Normal( μ , σ² / n )
+      </div>
+      <div style="height: 1px; background: var(--border); margin: 8px 0;"></div>
+      <div class="formula-line">
+        Mean of X̄ <span class="op">=</span> μ = ${mu.toFixed(2)} min
+      </div>
+      <div class="formula-line">
+        Standard error <span class="op">=</span> σ / √n = ${sigma.toFixed(2)} / √${n} = ${se.toFixed(3)} min
+      </div>
+      <div class="formula-line">
+        Variance of X̄ <span class="op">=</span> σ² / n = ${(sigma * sigma).toFixed(2)} / ${n} = ${varXbar.toFixed(3)} min²
+      </div>
+      <div style="height: 1px; background: var(--border); margin: 8px 0;"></div>
+      <div class="formula-line">
+        z<sub>₁</sub> <span class="op">=</span> (${lower.toFixed(2)} − ${mu.toFixed(2)}) / ${se.toFixed(3)} = ${zLower.toFixed(3)}
+      </div>
+      <div class="formula-line">
+        z<sub>₂</sub> <span class="op">=</span> (${upper.toFixed(2)} − ${mu.toFixed(2)}) / ${se.toFixed(3)} = ${zUpper.toFixed(3)}
+      </div>
+      <div class="formula-line">
+        P(X̄ &lt; ${lower.toFixed(2)}) <span class="op">=</span> Φ(${zLower.toFixed(3)}) = <strong>${pLess.toFixed(4)}</strong>
+      </div>
+      <div class="formula-line">
+        P(${lower.toFixed(2)} ≤ X̄ ≤ ${upper.toFixed(2)}) <span class="op">=</span> Φ(${zUpper.toFixed(3)}) − Φ(${zLower.toFixed(3)}) = <strong>${pBetween.toFixed(4)}</strong>
+      </div>
+      <div class="formula-line">
+        P(X̄ &gt; ${upper.toFixed(2)}) <span class="op">=</span> 1 − Φ(${zUpper.toFixed(3)}) = <strong>${pGreater.toFixed(4)}</strong>
+      </div>
+    `;
+
+    document.getElementById("clt-interpret-text").innerHTML = `
+      The sampling distribution of the mean has a centre at <strong>μ = ${mu.toFixed(2)} min</strong> and a standard error of <strong>${se.toFixed(3)} min</strong>.
+      The probability that a batch average falls between <strong>${lower.toFixed(2)}</strong> and <strong>${upper.toFixed(2)}</strong> minutes is <strong>${(pBetween * 100).toFixed(2)}%</strong>.
+    `;
+
+    document.getElementById("clt-interpret-list").innerHTML = `
+      <li><strong>Center:</strong> the batch averages cluster around the population mean, μ.</li>
+      <li><strong>Spread:</strong> the standard error σ/√n shrinks as n grows. Here, with n = ${n}, SE = ${se.toFixed(2)} min.</li>
+      <li><strong>Shape:</strong> due to the CLT, the distribution of X̄ is approximately normal (exactly normal if the population is normal).</li>
+      <li><strong>Risk:</strong> there is a ${(pGreater * 100).toFixed(2)}% chance that a batch average exceeds ${upper.toFixed(2)} min.</li>
+      <li><strong>Note:</strong> Individual order times may be skewed, but the <em>average</em> of many orders tends toward a bell curve.</li>
+    `;
+
+    const canvas = document.getElementById("clt-canvas");
+    drawCLTCanvas(canvas, mu, sigma, n, lower, upper);
+  }
+
+  function drawCLTCanvas(canvas, mu, sigma, n, lower, upper) {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    const W = rect.width;
+    const H = rect.height;
+    const pad = { top: 30, right: 20, bottom: 40, left: 50 };
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+
+    const se_current = sigma / Math.sqrt(n);
+    const se4 = sigma / Math.sqrt(4);
+    const se16 = sigma / Math.sqrt(16);
+    const se36 = sigma / Math.sqrt(36);
+
+    const minX = Math.min(mu - 4*se4, lower - 2*se_current);
+    const maxX = Math.max(mu + 4*se4, upper + 2*se_current);
+    const rangeX = maxX - minX;
+
+    const min_se = Math.min(se_current, se4, se16, se36);
+    const yMax = normalPDF(mu, mu, min_se) * 1.15;
+
+    const mapX = (val) => pad.left + ((val - minX) / rangeX) * plotW;
+    const mapY = (val) => pad.top + plotH - (val / yMax) * plotH;
+
+    ctx.fillStyle = "#f7f5f4";
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "#f0ebe9";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      let y = pad.top + (plotH * i) / 5;
+      ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + plotW, y); ctx.stroke();
+    }
+    for (let i = 0; i <= 6; i++) {
+      let xPos = pad.left + (plotW * i) / 6;
+      ctx.beginPath(); ctx.moveTo(xPos, pad.top); ctx.lineTo(xPos, pad.top + plotH); ctx.stroke();
+    }
+
+    ctx.strokeStyle = "#d6cfcb";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, pad.top);
+    ctx.lineTo(pad.left, pad.top + plotH);
+    ctx.lineTo(pad.left + plotW, pad.top + plotH);
+    ctx.stroke();
+
+    const drawCurve = (se, color, lineWidth, dashed) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth;
+      if (dashed) ctx.setLineDash([4, 4]);
+      else ctx.setLineDash([]);
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px++) {
+        const val = minX + (px / plotW) * rangeX;
+        const density = normalPDF(val, mu, se);
+        if (px === 0) ctx.moveTo(pad.left + px, mapY(density));
+        else ctx.lineTo(pad.left + px, mapY(density));
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    };
+
+    drawCurve(se4, "rgba(163,155,150,0.4)", 1.5, true);
+    drawCurve(se16, "rgba(163,155,150,0.5)", 1.5, true);
+    drawCurve(se36, "rgba(163,155,150,0.6)", 1.5, true);
+
+    const drawShadedRegion = (start, end, color) => {
+      if (start >= end) return;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(mapX(start), mapY(0));
+      for (let px = mapX(start); px <= mapX(end); px++) {
+        const val = minX + ((px - pad.left) / plotW) * rangeX;
+        const density = normalPDF(val, mu, se_current);
+        ctx.lineTo(px, mapY(density));
+      }
+      ctx.lineTo(mapX(end), mapY(0));
+      ctx.fill();
+    };
+
+    drawShadedRegion(minX, lower, "rgba(191, 130, 118, 0.3)");
+    drawShadedRegion(lower, upper, "rgba(161, 142, 132, 0.25)");
+    drawShadedRegion(upper, maxX, "rgba(191, 130, 118, 0.3)");
+
+    ctx.strokeStyle = "#a18e84";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let px = 0; px <= plotW; px++) {
+      const val = minX + (px / plotW) * rangeX;
+      const density = normalPDF(val, mu, se_current);
+      if (px === 0) ctx.moveTo(pad.left + px, mapY(density));
+      else ctx.lineTo(pad.left + px, mapY(density));
+    }
+    ctx.stroke();
+
+    const drawMarker = (val, label, color, isDashed) => {
+      const px = mapX(val);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      if (isDashed) ctx.setLineDash([5, 4]);
+      else ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(px, pad.top);
+      ctx.lineTo(px, pad.top + plotH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      
+      ctx.fillStyle = color;
+      ctx.font = "bold 12px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(label, px, pad.top - 6);
+    };
+
+    drawMarker(mu, "μ", "#369da4", false);
+    drawMarker(lower, "x̄₁", "#bf8276", true);
+    drawMarker(upper, "x̄₂", "#bf8276", true);
+
+    ctx.fillStyle = "#a39b96";
+    ctx.font = "11px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    const tickCount = 6;
+    for (let i = 0; i <= tickCount; i++) {
+      const val = minX + (rangeX * i) / tickCount;
+      const px = mapX(val);
+      ctx.fillText(val.toFixed(1), px, pad.top + plotH + 8);
+    }
+  }
+
+  /* ==========================================================
+     CANVAS RENDERING MANAGER
+     ========================================================== */
+  function redrawVisibleCanvases() {
+    var canvases = document.querySelectorAll(".viz-canvas");
+    for (var i = 0; i < canvases.length; i++) {
+      var canvas = canvases[i];
+      if (canvas.id === "normal-canvas") {
+        updateNormalModule();
+      } else if (canvas.id === "exp-canvas") {
+        updateExponentialModule();
+      } else if (canvas.id === "clt-canvas") {
+        updateCLTModule();
+      } else {
+        drawIdleCanvas(canvas);
+      }
+    }
+  }
+
+  var resizeTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(redrawVisibleCanvases, 120);
+  });
+
+  /* ==========================================================
+     INPUT LISTENERS
+     ========================================================== */
+  document.querySelectorAll("#page-normal input[type='number']").forEach(input => {
+    input.addEventListener("input", updateNormalModule);
+  });
+
+  document.querySelectorAll("#page-exponential input[type='number']").forEach(input => {
+    input.addEventListener("input", updateExponentialModule);
+  });
+
+  document.querySelectorAll("#page-clt input[type='number']").forEach(input => {
+    input.addEventListener("input", updateCLTModule);
+  });
+
+  /* ==========================================================
+     BOOT
+     ========================================================== */
+  if (!window.location.hash) {
+    window.location.replace("#/home");
+  }
+  
+  render(currentRoute());
+
+})();
+</script>
+
+</body>
+</html>
