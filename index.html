@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Discrete Probability Distributions | AIML Lab</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --accent: #4f46e5;
+    --accent-soft: #eef2ff;
+    --accent-border: #c7d2fe;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* ---------- Header / Navigation ---------- */
+  header {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 650;
+  }
+
+  .brand .sub {
+    margin: 2px 0 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  nav button {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  nav button:hover { background: #f1f5f9; color: var(--text); }
+
+  nav button.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ---------- Layout ---------- */
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 28px 24px 48px;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  h2 {
+    font-size: 1.4rem;
+    margin: 0 0 8px;
+  }
+
+  .lead, .desc {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin: 0 0 16px;
+    max-width: 70ch;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .card h3 {
+    margin: 0 0 12px;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  /* ---------- Formula ---------- */
+  .formula {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: #3730a3;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin: 0 0 20px;
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.95rem;
+  }
+
+  /* ---------- Inputs ---------- */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+
+  .controls label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .controls input {
+    width: 180px;
+    padding: 9px 11px;
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--text);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .controls input:focus {
+    outline: 2px solid var(--accent-soft);
+    border-color: var(--accent);
+  }
+
+  .error {
+    color: #dc2626;
+    font-size: 0.85rem;
+    margin: 10px 0 0;
+    min-height: 1.2em;
+  }
+
+  /* ---------- Selected values display ---------- */
+  .selected-values {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin: 16px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    font-size: 0.95rem;
+  }
+
+  .selected-values span {
+    font-weight: 600;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Stats ---------- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .stat {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  .stat .label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  .stat .value {
+    margin-top: 4px;
+    font-size: 1.2rem;
+    font-weight: 650;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Chart ---------- */
+  .chart {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .y-axis-col {
+    display: flex;
+    gap: 4px;
+    height: 220px;
+    flex-shrink: 0;
+  }
+
+  .y-axis-title {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .y-ticks {
+    position: relative;
+    width: 46px;
+    height: 220px;
+    flex-shrink: 0;
+  }
+
+  .y-tick {
+    position: absolute;
+    right: 0;
+    transform: translateY(50%);
+    font-size: 0.68rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    line-height: 1;
+  }
+
+  .chart-main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .plot {
+    position: relative;
+    height: 220px;
+  }
+
+  .bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 100%;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .bar-col {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    height: 100%;
+  }
+
+  .bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    min-height: 1px;
+    background: #a5b4fc;
+    border-radius: 3px 3px 0 0;
+    transition: background 0.12s;
+  }
+
+  .bar:hover { background: #818cf8; }
+  .bar.highlight { background: var(--accent); }
+
+  /* Mean reference line with a small μ label at its top */
+  .mean-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    border-left: 2px dashed #dc2626;
+    pointer-events: none;
+    display: none;
+    z-index: 2;
+  }
+
+  .mean-line-label {
+    position: absolute;
+    top: 3px;
+    left: 4px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #dc2626;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .labels {
+    display: flex;
+    gap: 2px;
+    margin-top: 6px;
+  }
+
+  .bar-label {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .x-axis-title {
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  .chart-caption {
+    margin: 14px 0 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .chart-caption .mean-key {
+    display: inline-block;
+    width: 18px;
+    height: 0;
+    border-top: 2px dashed #dc2626;
+    vertical-align: middle;
+    margin-right: 4px;
+    position: relative;
+    top: -2px;
+  }
+
+  /* ---------- Chart tooltip ---------- */
+  .chart-tooltip {
+    position: fixed;
+    z-index: 1000;
+    background: #1e293b;
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.08s;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  }
+
+  .chart-tooltip.visible { opacity: 1; }
+
+  .chart-tooltip strong { font-weight: 650; }
+
+  /* ---------- PMF / CDF calculator results ---------- */
+  .result-box {
+    margin-top: 16px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  .result-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  .result-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+
+  .result-value.secondary {
+    font-size: 1.3rem;
+    color: #3730a3;
+  }
+
+  .result-divider {
+    margin: 16px 0;
+    border: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .result-expression {
+    margin-top: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9rem;
+    padding: 10px 12px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: #3730a3;
+    border-radius: 8px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .result-expression:empty { display: none; }
+
+  .expr-note {
+    margin-top: 6px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    white-space: normal;
+  }
+
+  .result-meaning {
+    margin: 12px 0 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  /* ---------- Home cards ---------- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  .dist-card h3 { margin-bottom: 6px; }
+
+  .dist-card p {
+    margin: 0 0 12px;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+  }
+
+  .badge.ready { background: #dcfce7; color: #166534; }
+  .badge.soon  { background: #f1f5f9; color: #64748b; }
+
+  .placeholder {
+    text-align: center;
+    color: var(--muted);
+    padding: 48px 20px;
+  }
+
+  .placeholder strong {
+    display: block;
+    color: var(--text);
+    font-size: 1rem;
+    margin-bottom: 6px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Discrete Probability Distributions</h1>
+    <p class="sub">AIML Laboratory</p>
+  </div>
+  <nav>
+    <button data-page="home" class="active">Home</button>
+    <button data-page="binomial">Binomial</button>
+    <button data-page="poisson">Poisson</button>
+    <button data-page="geometric">Geometric</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ============ HOME ============ -->
+  <section id="page-home" class="page active">
+    <h2>Home</h2>
+    <p class="lead">
+      An interactive laboratory for exploring the discrete probability distributions
+      commonly used in Artificial Intelligence and Machine Learning.
+      Select a distribution from the navigation bar to begin.
+    </p>
+
+    <div class="grid">
+      <div class="card dist-card">
+        <h3>Binomial Distribution</h3>
+        <p>Probability of exactly <em>k</em> successes in <em>n</em> independent Bernoulli trials.</p>
+        <span class="badge ready">Available</span>
+      </div>
+
+      <div class="card dist-card">
+        <h3>Poisson Distribution</h3>
+        <p>Probability of a given number of events occurring in a fixed interval.</p>
+        <span class="badge ready">Available</span>
+      </div>
+
+      <div class="card dist-card">
+        <h3>Geometric Distribution</h3>
+        <p>Number of trials needed to obtain the first success.</p>
+        <span class="badge ready">Available</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BINOMIAL ============ -->
+  <section id="page-binomial" class="page">
+    <h2>Binomial Distribution</h2>
+    <p class="desc">
+      The binomial distribution gives the probability of obtaining exactly <em>k</em> successes
+      in <em>n</em> independent trials, where each trial has success probability <em>p</em>.
+    </p>
+
+    <div class="formula">
+      P(X = k) = C(n, k) &middot; p<sup>k</sup> &middot; (1 &minus; p)<sup>n&minus;k</sup>
+    </div>
+
+    <div class="card">
+      <div class="controls">
+        <label>
+          Number of trials (n)
+          <input id="input-n" type="number" value="20" min="1" max="200" step="1" />
+        </label>
+        <label>
+          Probability of success (p)
+          <input id="input-p" type="number" value="0.35" min="0" max="1" step="0.01" />
+        </label>
+      </div>
+      <p id="error" class="error"></p>
+      <div class="selected-values" id="selected-values">
+        Selected: n = <span id="display-n">20</span> &nbsp;|&nbsp; p = <span id="display-p">0.35</span>
+      </div>
+    </div>
+
+    <div id="stats" class="stats"></div>
+
+    <div class="card">
+      <h3>Probability Mass Function</h3>
+
+      <div class="chart">
+        <div class="y-axis-col">
+          <div class="y-axis-title">Probability P(X)</div>
+          <div class="y-ticks" id="y-ticks"></div>
+        </div>
+        <div class="chart-main">
+          <div class="plot">
+            <div class="bars" id="bars"></div>
+            <div class="mean-line" id="mean-line"><span class="mean-line-label">&mu;</span></div>
+          </div>
+          <div class="labels" id="labels"></div>
+          <div class="x-axis-title">Number of successes X</div>
+        </div>
+      </div>
+
+      <p class="chart-caption">
+        <span class="mean-key"></span>
+        Dashed line marks the mean (&mu; = <span id="mean-value">7.00</span>).
+        Hover over a bar to see the exact probability.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Binomial PMF Calculator</h3>
+      <p class="desc" style="margin-bottom: 14px;">
+        For X ~ Binomial(n, p), compute the probability of exactly <em>k</em> successes.
+      </p>
+
+      <div class="controls">
+        <label>
+          Number of successes (k)
+          <input id="input-k" type="number" value="7" min="0" step="1" />
+        </label>
+      </div>
+      <p id="k-error" class="error"></p>
+
+      <div class="result-box">
+        <div class="result-label">P(X = k)</div>
+        <div class="result-value" id="k-probability">&mdash;</div>
+        <div class="result-expression" id="k-expression"></div>
+        <p class="result-meaning" id="k-meaning"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Binomial CDF Calculator</h3>
+      <p class="desc" style="margin-bottom: 14px;">
+        For X ~ Binomial(n, p), compute the cumulative probability up to <em>k</em>.
+      </p>
+
+      <div class="controls">
+        <label>
+          Upper limit (k)
+          <input id="input-k-cdf" type="number" value="7" min="0" step="1" />
+        </label>
+      </div>
+      <p id="cdf-error" class="error"></p>
+
+      <div class="result-box">
+        <div class="result-label">P(X &le; k)</div>
+        <div class="result-value" id="cdf-le">&mdash;</div>
+
+        <hr class="result-divider" />
+
+        <div class="result-label">P(X &gt; k) = 1 &minus; P(X &le; k)</div>
+        <div class="result-value secondary" id="cdf-gt">&mdash;</div>
+
+        <p class="result-meaning" id="cdf-meaning"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ POISSON ============ -->
+  <section id="page-poisson" class="page">
+    <h2>Poisson Distribution</h2>
+    <p class="desc">
+      The Poisson distribution gives the probability of observing a given number of
+      events in a fixed interval, when those events occur independently at a constant
+      average rate <em>&lambda;</em>.
+    </p>
+
+    <div class="formula">
+      P(X = x) = (e<sup>&minus;&lambda;</sup> &middot; &lambda;<sup>x</sup>) / x!
+    </div>
+
+    <div class="card">
+      <div class="controls">
+        <label>
+          Average rate of occurrence (&lambda;)
+          <input id="poisson-input-lambda" type="number" value="5" min="0.001" step="0.01" />
+        </label>
+        <label>
+          Number of occurrences (x)
+          <input id="poisson-input-x" type="number" value="3" min="0" step="1" />
+        </label>
+      </div>
+      <p id="poisson-error" class="error"></p>
+      <div class="selected-values">
+        Selected: &lambda; = <span id="poisson-display-lambda">5</span> &nbsp;|&nbsp; x = <span id="poisson-display-x">3</span>
+      </div>
+    </div>
+
+    <div id="poisson-stats" class="stats"></div>
+
+    <div class="card">
+      <h3>Probability Mass Function</h3>
+
+      <div class="chart">
+        <div class="y-axis-col">
+          <div class="y-axis-title">Probability P(X)</div>
+          <div class="y-ticks" id="poisson-y-ticks"></div>
+        </div>
+        <div class="chart-main">
+          <div class="plot">
+            <div class="bars" id="poisson-bars"></div>
+            <div class="mean-line" id="poisson-mean-line"><span class="mean-line-label">&mu;</span></div>
+          </div>
+          <div class="labels" id="poisson-labels"></div>
+          <div class="x-axis-title">Number of occurrences X</div>
+        </div>
+      </div>
+
+      <p class="chart-caption">
+        <span class="mean-key"></span>
+        Dashed line marks the mean (&mu; = &lambda; = <span id="poisson-mean-value">5.00</span>).
+        Hover over a bar to see the exact probability.
+        Values are shown for x = 0 &hellip; <span id="poisson-max-x">15</span>
+        (probabilities beyond that range are negligible).
+        The chart updates automatically when &lambda; changes.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Probability of Exactly x Occurrences</h3>
+      <p class="desc" style="margin-bottom: 14px;">
+        Using the selected &lambda; and the chart's x value, the Poisson probability is:
+      </p>
+
+      <div class="result-box">
+        <div class="result-label">P(X = x)</div>
+        <div class="result-value" id="poisson-probability">&mdash;</div>
+        <div class="result-expression" id="poisson-expression"></div>
+        <p class="result-meaning" id="poisson-meaning"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Poisson PMF Calculator</h3>
+      <p class="desc" style="margin-bottom: 14px;">
+        For X ~ Poisson(&lambda;), compute the probability of exactly <em>k</em> occurrences.
+        Enter any non-negative integer <em>k</em> &mdash; it is independent of the chart's
+        x value above.
+      </p>
+
+      <div class="controls">
+        <label>
+          Number of occurrences (k)
+          <input id="poisson-input-k" type="number" value="3" min="0" step="1" />
+        </label>
+      </div>
+      <p id="poisson-k-error" class="error"></p>
+
+      <div class="result-box">
+        <div class="result-label">P(X = k)</div>
+        <div class="result-value" id="poisson-k-probability">&mdash;</div>
+        <div class="result-expression" id="poisson-k-expression"></div>
+        <p class="result-meaning" id="poisson-k-meaning"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Poisson CDF Calculator</h3>
+      <p class="desc" style="margin-bottom: 14px;">
+        For X ~ Poisson(&lambda;), compute the cumulative probability up to <em>k</em>.
+        Enter any non-negative integer <em>k</em>.
+      </p>
+
+      <div class="controls">
+        <label>
+          Upper limit (k)
+          <input id="poisson-input-k-cdf" type="number" value="3" min="0" step="1" />
+        </label>
+      </div>
+      <p id="poisson-cdf-error" class="error"></p>
+
+      <div class="result-box">
+        <div class="result-label">P(X &le; k)</div>
+        <div class="result-value" id="poisson-cdf-le">&mdash;</div>
+
+        <hr class="result-divider" />
+
+        <div class="result-label">P(X &gt; k) = 1 &minus; P(X &le; k)</div>
+        <div class="result-value secondary" id="poisson-cdf-gt">&mdash;</div>
+
+        <p class="result-meaning" id="poisson-cdf-meaning"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GEOMETRIC ============ -->
+  <section id="page-geometric" class="page">
+    <h2>Geometric Distribution</h2>
+    <p class="desc">
+      The geometric distribution gives the probability that the first success occurs on
+      trial <em>x</em>, where each trial succeeds independently with probability <em>p</em>.
+    </p>
+
+    <div class="formula">
+      P(X = x) = (1 &minus; p)<sup>x&minus;1</sup> &middot; p,&nbsp;&nbsp; x = 1, 2, 3, &hellip;
+    </div>
+
+    <div class="card">
+      <div class="controls">
+        <label>
+          Probability of success (p)
+          <input id="geo-input-p" type="number" value="0.35" min="0" max="1" step="0.01" />
+        </label>
+      </div>
+      <p id="geo-error" class="error"></p>
+      <div class="selected-values">
+        Selected: p = <span id="geo-display-p">0.35</span>
+      </div>
+    </div>
+
+    <div id="geo-stats" class="stats"></div>
+
+    <div class="card">
+      <h3>Probability Mass Function</h3>
+
+      <div class="chart">
+        <div class="y-axis-col">
+          <div class="y-axis-title">Probability P(X)</div>
+          <div class="y-ticks" id="geo-y-ticks"></div>
+        </div>
+        <div class="chart-main">
+          <div class="plot">
+            <div class="bars" id="geo-bars"></div>
+            <div class="mean-line" id="geo-mean-line"><span class="mean-line-label">&mu;</span></div>
+          </div>
+          <div class="labels" id="geo-labels"></div>
+          <div class="x-axis-title">Number of trials until first success (X)</div>
+        </div>
+      </div>
+
+      <p class="chart-caption">
+        <span class="mean-key"></span>
+        Dashed line marks the mean (&mu; = 1/p = <span id="geo-mean-value">2.86</span>).
+        Hover over a bar to see the exact probability.
+        Values are shown for x = 1 &hellip; <span id="geo-max-x">16</span>
+        (chosen automatically to capture at least 99.9% of the probability mass);
+        the remaining tail probability is (1&minus;p)<sup>n</sup> &asymp;
+        <span id="geo-tail">0.0009</span>.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Geometric PMF Calculator</h3>
+      <p class="desc" style="margin-bottom: 14px;">
+        For X ~ Geometric(p), compute the probability that the first success occurs
+        exactly on trial <em>k</em>. Here <em>k</em> can be any positive integer &mdash;
+        it is not limited by the chart's display range.
+      </p>
+
+      <div class="controls">
+        <label>
+          Trial of first success (k)
+          <input id="geo-input-k" type="number" value="3" min="1" step="1" />
+        </label>
+      </div>
+      <p id="geo-k-error" class="error"></p>
+
+      <div class="result-box">
+        <div class="result-label">P(X = k)</div>
+        <div class="result-value" id="geo-k-probability">&mdash;</div>
+        <div class="result-expression" id="geo-k-expression"></div>
+        <p class="result-meaning" id="geo-k-meaning"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Geometric CDF Calculator</h3>
+      <p class="desc" style="margin-bottom: 14px;">
+        For X ~ Geometric(p), compute the probability that the first success occurs
+        within <em>k</em> trials. Again <em>k</em> can be any positive integer,
+        independent of the chart's display range.
+      </p>
+
+      <div class="controls">
+        <label>
+          Number of trials (k)
+          <input id="geo-input-k-cdf" type="number" value="3" min="1" step="1" />
+        </label>
+      </div>
+      <p id="geo-cdf-error" class="error"></p>
+
+      <div class="result-box">
+        <div class="result-label">P(X &le; k)</div>
+        <div class="result-value" id="geo-cdf-le">&mdash;</div>
+
+        <hr class="result-divider" />
+
+        <div class="result-label">P(X &gt; k) = (1 &minus; p)<sup>k</sup></div>
+        <div class="result-value secondary" id="geo-cdf-gt">&mdash;</div>
+
+        <p class="result-meaning" id="geo-cdf-meaning"></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Tooltip is fixed-positioned, so it lives outside the page flow -->
+<div class="chart-tooltip" id="chart-tooltip"></div>
+
+<script>
+/* ---------------------------------------------------------
+   Navigation
+   --------------------------------------------------------- */
+const navButtons = document.querySelectorAll("nav button");
+const pages = document.querySelectorAll(".page");
+
+function navigate(pageId) {
+  pages.forEach((p) => p.classList.toggle("active", p.id === "page-" + pageId));
+  navButtons.forEach((b) => b.classList.toggle("active", b.dataset.page === pageId));
+  window.scrollTo(0, 0);
+}
+
+navButtons.forEach((btn) => {
+  btn.addEventListener("click", () => navigate(btn.dataset.page));
+});
+
+/* ---------------------------------------------------------
+   Shared formatting helpers
+   --------------------------------------------------------- */
+function formatProb(x) {
+  if (x === 0) return "0";
+  if (x < 1e-6) return x.toExponential(4);
+  return x.toFixed(6);
+}
+
+function formatPercent(x) {
+  const pc = x * 100;
+  if (pc === 0) return "0%";
+  if (pc < 0.0001) return pc.toExponential(3) + "%";
+  return pc.toFixed(2) + "%";
+}
+
+/** Compact number formatting (trims trailing zeros). */
+function formatNum(x) {
+  return Number(x.toFixed(6)).toString();
+}
+
+/** Formats a probability for a y-axis tick. */
+function formatTick(x) {
+  if (x === 0) return "0";
+  if (x >= 0.01) return x.toFixed(3);
+  return x.toExponential(2);
+}
+
+/* ---------------------------------------------------------
+   Shared tooltip
+   --------------------------------------------------------- */
+const tooltipEl = document.getElementById("chart-tooltip");
+
+function showTooltip(e, x, prob) {
+  tooltipEl.innerHTML =
+    `<strong>X = ${x}</strong><br>P(X = ${x}) = ${formatProb(prob)}`;
+  tooltipEl.classList.add("visible");
+  positionTooltip(e);
+}
+
+function positionTooltip(e) {
+  const offset = 14;
+  let x = e.clientX + offset;
+  let y = e.clientY + offset;
+
+  tooltipEl.style.left = x + "px";
+  tooltipEl.style.top = y + "px";
+
+  // Keep the tooltip inside the viewport
+  const r = tooltipEl.getBoundingClientRect();
+  if (r.right > window.innerWidth - 8) {
+    x = e.clientX - r.width - offset;
+    tooltipEl.style.left = x + "px";
+  }
+  if (r.bottom > window.innerHeight - 8) {
+    y = e.clientY - r.height - offset;
+    tooltipEl.style.top = y + "px";
+  }
+}
+
+function hideTooltip() {
+  tooltipEl.classList.remove("visible");
+}
+
+/* ---------------------------------------------------------
+   Binomial module
+   --------------------------------------------------------- */
+const nInput = document.getElementById("input-n");
+const pInput = document.getElementById("input-p");
+const kInput = document.getElementById("input-k");
+const kCdfInput = document.getElementById("input-k-cdf");
+
+const errorEl = document.getElementById("error");
+const kErrorEl = document.getElementById("k-error");
+const cdfErrorEl = document.getElementById("cdf-error");
+
+const statsEl = document.getElementById("stats");
+const barsEl = document.getElementById("bars");
+const labelsEl = document.getElementById("labels");
+const yTicksEl = document.getElementById("y-ticks");
+const meanLineEl = document.getElementById("mean-line");
+const meanValueEl = document.getElementById("mean-value");
+
+const displayN = document.getElementById("display-n");
+const displayP = document.getElementById("display-p");
+
+const kProbEl = document.getElementById("k-probability");
+const kExprEl = document.getElementById("k-expression");
+const kMeaningEl = document.getElementById("k-meaning");
+
+const cdfLeEl = document.getElementById("cdf-le");
+const cdfGtEl = document.getElementById("cdf-gt");
+const cdfMeaningEl = document.getElementById("cdf-meaning");
+
+/**
+ * Computes the binomial PMF for k = 0..n.
+ * Uses the recursive relation to avoid computing large factorials:
+ *   P(k) = P(k-1) * ((n-k+1)/k) * (p/(1-p))
+ */
+function binomialPmf(n, p) {
+  const pmf = new Array(n + 1).fill(0);
+
+  if (p === 0) { pmf[0] = 1; return pmf; }
+  if (p === 1) { pmf[n] = 1; return pmf; }
+
+  pmf[0] = Math.pow(1 - p, n);
+  const ratio = p / (1 - p);
+
+  for (let k = 1; k <= n; k++) {
+    pmf[k] = pmf[k - 1] * ((n - k + 1) / k) * ratio;
+  }
+  return pmf;
+}
+
+/** Binomial coefficient C(n, k) computed iteratively. */
+function binomialCoefficient(n, k) {
+  k = Math.min(k, n - k);
+  let c = 1;
+  for (let i = 1; i <= k; i++) {
+    c = (c * (n - k + i)) / i;
+  }
+  return c;
+}
+
+function validate(n, p) {
+  if (!Number.isInteger(n) || n < 1) return "Number of trials (n) must be a positive integer.";
+  if (n > 200) return "Please use n \u2264 200 for this demonstration.";
+  if (Number.isNaN(p) || p < 0 || p > 1) return "Probability of success (p) must be between 0 and 1.";
+  return "";
+}
+
+/* ---------- Chart ---------- */
+function renderChart(n, p, pmf, highlightIndex) {
+  hideTooltip();
+
+  barsEl.innerHTML = "";
+  labelsEl.innerHTML = "";
+  yTicksEl.innerHTML = "";
+
+  const maxP = Math.max(...pmf);
+  const labelStep = Math.max(1, Math.ceil(n / 20));
+
+  /* --- Y-axis ticks: 0%, 25%, 50%, 75%, 100% of maxP --- */
+  for (let t = 0; t <= 4; t++) {
+    const frac = t / 4;
+    const val = maxP * frac;
+
+    const tick = document.createElement("div");
+    tick.className = "y-tick";
+    tick.textContent = formatTick(val);
+    tick.style.bottom = frac * 100 + "%";
+    yTicksEl.appendChild(tick);
+  }
+
+  /* --- Bars and x-axis labels --- */
+  for (let i = 0; i <= n; i++) {
+    const col = document.createElement("div");
+    col.className = "bar-col";
+
+    const bar = document.createElement("div");
+    bar.className = "bar" + (i === highlightIndex ? " highlight" : "");
+    bar.style.height = (maxP > 0 ? (pmf[i] / maxP) * 100 : 0) + "%";
+
+    bar.addEventListener("mouseenter", (e) => showTooltip(e, i, pmf[i]));
+    bar.addEventListener("mousemove", positionTooltip);
+    bar.addEventListener("mouseleave", hideTooltip);
+
+    col.appendChild(bar);
+    barsEl.appendChild(col);
+
+    const label = document.createElement("div");
+    label.className = "bar-label";
+    label.textContent = (i % labelStep === 0 || i === n) ? i : "";
+    labelsEl.appendChild(label);
+  }
+
+  /* --- Mean reference line ---
+     Center of bar i sits at ((i + 0.5) / (n + 1)) * 100% of the plot width.
+     For a continuous mean mu, its position is therefore ((mu + 0.5) / (n + 1)) * 100%. */
+  const mean = n * p;
+  const leftPct = ((mean + 0.5) / (n + 1)) * 100;
+
+  meanLineEl.style.left = leftPct + "%";
+  meanLineEl.style.display = "block";
+  meanValueEl.textContent = mean.toFixed(2);
+}
+
+/* ---------- Stats cards ---------- */
+function renderStats(n, p) {
+  const mean = n * p;                            // E[X] = np
+  const variance = n * p * (1 - p);              // Var(X) = np(1-p)
+  const sd = Math.sqrt(variance);                // standard deviation
+  const secondMoment = variance + mean * mean;   // E[X^2] = Var(X) + (E[X])^2
+  const skewness = variance > 0
+    ? (1 - 2 * p) / Math.sqrt(variance)          // (1-2p) / sqrt(np(1-p))
+    : NaN;
+
+  const skewText = Number.isFinite(skewness) ? skewness.toFixed(4) : "undefined";
+
+  statsEl.innerHTML = `
+    <div class="stat">
+      <div class="label">Mean &nbsp;(np)</div>
+      <div class="value">${mean.toFixed(4)}</div>
+    </div>
+    <div class="stat">
+      <div class="label">Variance &nbsp;(np(1&minus;p))</div>
+      <div class="value">${variance.toFixed(4)}</div>
+    </div>
+    <div class="stat">
+      <div class="label">Std. deviation &nbsp;(&radic;&sigma;&sup2;)</div>
+      <div class="value">${sd.toFixed(4)}</div>
+    </div>
+    <div class="stat">
+      <div class="label">Second moment &nbsp;E[X&sup2;]</div>
+      <div class="value">${secondMoment.toFixed(4)}</div>
+    </div>
+    <div class="stat">
+      <div class="label">Skewness &nbsp;(1&minus;2p)/&sigma;</div>
+      <div class="value">${skewText}</div>
+    </div>
+  `;
+}
+
+/* ---------- PMF calculator ---------- */
+function clearPmfCalculator() {
+  kProbEl.textContent = "\u2014";
+  kExprEl.innerHTML = "";
+  kMeaningEl.textContent = "";
+}
+
+/** Returns the entered PMF k if it is a valid integer in [0, n], otherwise -1. */
+function currentValidPmfK(n) {
+  const raw = kInput.value.trim();
+  const k = Number(raw);
+  if (raw === "" || Number.isNaN(k) || !Number.isInteger(k)) return -1;
+  if (k < 0 || k > n) return -1;
+  return k;
+}
+
+function updatePmfCalculator(n, p, pmf) {
+  const raw = kInput.value.trim();
+  const k = Number(raw);
+
+  if (raw === "" || Number.isNaN(k) || !Number.isInteger(k)) {
+    kErrorEl.textContent = "Please enter a whole number for k.";
+    clearPmfCalculator();
+    return;
+  }
+  if (k < 0 || k > n) {
+    kErrorEl.textContent = `k must satisfy 0 \u2264 k \u2264 n, i.e. between 0 and ${n}.`;
+    clearPmfCalculator();
+    return;
+  }
+  kErrorEl.textContent = "";
+
+  const prob = pmf[k];
+  const q = 1 - p;
+  const coeff = binomialCoefficient(n, k);
+  const roundedCoeff = Math.round(coeff);
+  const coeffIsExact = Number.isSafeInteger(roundedCoeff) && Math.abs(coeff - roundedCoeff) < 1e-6;
+
+  kProbEl.textContent = formatProb(prob);
+
+  kExprEl.innerHTML =
+    `<div>P(X = ${k}) = C(${n}, ${k}) &middot; ${formatNum(p)}<sup>${k}</sup> &middot; ${formatNum(q)}<sup>${n - k}</sup> &asymp; ${formatProb(prob)}</div>` +
+    (coeffIsExact
+      ? `<div class="expr-note">where C(${n}, ${k}) = ${roundedCoeff.toLocaleString("en-US")}</div>`
+      : "");
+
+  kMeaningEl.textContent = prob === 0
+    ? `With n = ${n} and p = ${formatNum(p)}, observing exactly ${k} successes has a probability of essentially zero.`
+    : `There is about a ${formatPercent(prob)} chance of getting exactly ${k} successes in ${n} independent trials when each trial succeeds with probability ${formatNum(p)}.`;
+}
+
+/* ---------- CDF calculator ---------- */
+function clearCdfCalculator() {
+  cdfLeEl.textContent = "\u2014";
+  cdfGtEl.textContent = "\u2014";
+  cdfMeaningEl.textContent = "";
+}
+
+function updateCdfCalculator(n, p, pmf) {
+  const raw = kCdfInput.value.trim();
+  const k = Number(raw);
+
+  if (raw === "" || Number.isNaN(k) || !Number.isInteger(k)) {
+    cdfErrorEl.textContent = "Please enter a whole number for k.";
+    clearCdfCalculator();
+    return;
+  }
+  if (k < 0 || k > n) {
+    cdfErrorEl.textContent = `k must satisfy 0 \u2264 k \u2264 n, i.e. between 0 and ${n}.`;
+    clearCdfCalculator();
+    return;
+  }
+  cdfErrorEl.textContent = "";
+
+  let cdf = 0;
+  for (let i = 0; i <= k; i++) cdf += pmf[i];
+  cdf = Math.min(1, Math.max(0, cdf));   // guard against floating-point drift
+
+  const tail = 1 - cdf;
+
+  cdfLeEl.textContent = formatProb(cdf);
+  cdfGtEl.textContent = formatProb(tail);
+
+  cdfMeaningEl.textContent =
+    `P(X \u2264 ${k}) means the probability of getting ${k} or fewer successes ` +
+    `in ${n} independent trials when each trial succeeds with probability ${formatNum(p)}. ` +
+    `Equivalently, there is about a ${formatPercent(cdf)} chance of ${k} or fewer successes, ` +
+    `and about a ${formatPercent(tail)} chance of more than ${k}.`;
+}
+
+/* ---------- Main update ---------- */
+function updateAll() {
+  const n = Number(nInput.value);
+  const p = Number(pInput.value);
+
+  // Show selected values immediately, even if invalid, for clarity
+  displayN.textContent = nInput.value;
+  displayP.textContent = pInput.value;
+
+  const error = validate(n, p);
+  if (error) {
+    errorEl.textContent = error;
+    statsEl.innerHTML = "";
+    barsEl.innerHTML = "";
+    labelsEl.innerHTML = "";
+    yTicksEl.innerHTML = "";
+    meanLineEl.style.display = "none";
+    hideTooltip();
+    kErrorEl.textContent = "";
+    cdfErrorEl.textContent = "";
+    clearPmfCalculator();
+    clearCdfCalculator();
+    return;
+  }
+  errorEl.textContent = "";
+
+  const pmf = binomialPmf(n, p);
+
+  renderStats(n, p);
+  renderChart(n, p, pmf, currentValidPmfK(n));
+  updatePmfCalculator(n, p, pmf);
+  updateCdfCalculator(n, p, pmf);
+}
+
+[nInput, pInput, kInput, kCdfInput].forEach((input) => {
+  input.addEventListener("input", updateAll);
+});
+
+/* ---------------------------------------------------------
+   Poisson module
+   --------------------------------------------------------- */
+const poissonLambdaInput = document.getElementById("poisson-input-lambda");
+const poissonXInput = document.getElementById("poisson-input-x");
+const poissonKInput = document.getElementById("poisson-input-k");
+const poissonKCdfInput = document.getElementById("poisson-input-k-cdf");
+
+const poissonErrorEl = document.getElementById("poisson-error");
+const poissonKErrorEl = document.getElementById("poisson-k-error");
+const poissonCdfErrorEl = document.getElementById("poisson-cdf-error");
+
+const poissonDisplayLambda = document.getElementById("poisson-display-lambda");
+const poissonDisplayX = document.getElementById("poisson-display-x");
+
+const poissonStatsEl = document.getElementById("poisson-stats");
+const poissonBarsEl = document.getElementById("poisson-bars");
+const poissonLabelsEl = document.getElementById("poisson-labels");
+const poissonYTicksEl = document.getElementById("poisson-y-ticks");
+const poissonMeanLineEl = document.getElementById("poisson-mean-line");
+const poissonMeanValueEl = document.getElementById("poisson-mean-value");
+const poissonMaxXEl = document.getElementById("poisson-max-x");
+
+const poissonProbEl = document.getElementById("poisson-probability");
+const poissonExprEl = document.getElementById("poisson-expression");
+const poissonMeaningEl = document.getElementById("poisson-meaning");
+
+const poissonKProbEl = document.getElementById("poisson-k-probability");
+const poissonKExprEl = document.getElementById("poisson-k-expression");
+const poissonKMeaningEl = document.getElementById("poisson-k-meaning");
+
+const poissonCdfLeEl = document.getElementById("poisson-cdf-le");
+const poissonCdfGtEl = document.getElementById("poisson-cdf-gt");
+const poissonCdfMeaningEl = document.getElementById("poisson-cdf-meaning");
+
+/**
+ * Computes the Poisson PMF for x = 0..maxX using the recursive relation:
+ *   P(0) = e^(-λ)
+ *   P(x) = P(x-1) * λ / x
+ */
+function poissonPmfArray(lambda, maxX) {
+  const pmf = new Array(maxX + 1).fill(0);
+  pmf[0] = Math.exp(-lambda);
+  for (let x = 1; x <= maxX; x++) {
+    pmf[x] = pmf[x - 1] * lambda / x;
+  }
+  return pmf;
+}
+
+/**
+ * Computes P(X = x) for a single x using log-space, which is safe even for
+ * large x. For x > 170, Stirling's approximation is used for ln(x!).
+ */
+function poissonProb(lambda, x) {
+  let logFact = 0;
+  if (x > 170) {
+    logFact = x * Math.log(x) - x + 0.5 * Math.log(2 * Math.PI * x);
+  } else {
+    for (let i = 2; i <= x; i++) logFact += Math.log(i);
+  }
+  const logP = -lambda + x * Math.log(lambda) - logFact;
+  return Math.exp(logP);
+}
+
+/**
+ * Computes P(X <= k) for a Poisson(lambda) distribution by summing the PMF
+ * from 0 to k using the stable recursive relation:
+ *   term_0 = e^(-λ)
+ *   term_i = term_{i-1} * λ / i
+ */
+function poissonCdf(lambda, k) {
+  let term = Math.exp(-lambda);
+  let cdf = term;
+  for (let i = 1; i <= k; i++) {
+    term *= lambda / i;
+    cdf += term;
+  }
+  return Math.min(1, Math.max(0, cdf));
+}
+
+/** Exact factorial for display in the note (BigInt). */
+function factorialBigInt(n) {
+  let f = 1n;
+  const bn = BigInt(n);
+  for (let i = 2n; i <= bn; i++) f *= i;
+  return f;
+}
+
+/**
+ * Chooses a sensible display range for the PMF chart: λ + 4√λ captures
+ * virtually all of the probability mass (CDF > 0.9999). A minimum of 10 bars
+ * keeps small-λ charts readable, and the hard cap of 200 keeps large-λ charts
+ * manageable.
+ */
+function poissonDisplayMax(lambda) {
+  const approx = Math.ceil(lambda + 4 * Math.sqrt(lambda));
+  return Math.min(200, Math.max(10, approx));
+}
+
+function validatePoisson(lambda, x) {
+  if (Number.isNaN(lambda) || lambda <= 0) {
+    return "Average rate (&lambda;) must be greater than 0.";
+  }
+  if (lambda > 200) {
+    return "Please use &lambda; \u2264 200 for this demonstration.";
+  }
+  if (!Number.isInteger(x) || x < 0) {
+    return "Number of occurrences (x) must be a non-negative integer.";
+  }
+  return "";
+}
+
+/* ---------- Poisson stats cards ---------- */
+function renderPoissonStats(lambda) {
+  const mean = lambda;                     // E[X] = λ
+  const variance = lambda;                 // Var(X) = λ
+  const sd = Math.sqrt(lambda);            // standard deviation = √λ
+  const secondMoment = lambda * lambda + lambda;  // E[X²] = λ² + λ
+  const skewness = 1 / Math.sqrt(lambda);  // skewness = 1/√λ
+
+  poissonStatsEl.innerHTML = `
+    <div class="stat">
+      <div class="label">Mean &nbsp;(&lambda;)</div>
+      <div class="value">${mean.toFixed(4)}</div>
+    </div>
+    <div class="stat">
+      <div class="label">Variance &nbsp;(&lambda;)</div>
+      <div class="value">${variance.toFixed(4)}</div>
+    </div>
+    <div class="stat">
+      <div class="label">Std. deviation &nbsp;(&radic;&lambda;)</div>
+      <div class="value">${sd.toFixed(4)}</div>
+    </div>
+    <div class="stat">
+      <div class="label">Second moment &nbsp;E[X&sup2;] = &lambda;&sup2; + &lambda;</div>
+      <div class="value">${secondMoment.toFixed(4)}</div>
+    </div>
+    <div class="stat">
+      <div class="label">Skewness &nbsp;(1/&radic;&lambda;)</div>
+      <div class="value">${skewness.toFixed(4)}</div>
+    </div>
+  `;
+}
+
+/**
+ * Renders the Poisson PMF bar chart.
+ *   - X-axis: number of occurrences (x = 0 .. maxX)
+ *   - Y-axis: probability P(X = x)
+ *   - Dashed red reference line at the mean (μ = λ)
+ *   - Hover tooltip: "X = x" and "P(X = x) = probability"
+ *   - The selected x (from the main x input) is highlighted
+ */
+function renderPoissonChart(lambda, maxX, pmf, selectedX) {
+  hideTooltip();
+
+  poissonBarsEl.innerHTML = "";
+  poissonLabelsEl.innerHTML = "";
+  poissonYTicksEl.innerHTML = "";
+
+  let maxP = 0;
+  for (let x = 0; x <= maxX; x++) maxP = Math.max(maxP, pmf[x]);
+
+  const labelStep = Math.max(1, Math.ceil((maxX + 1) / 20));
+
+  /* --- Y-axis ticks: 0%, 25%, 50%, 75%, 100% of maxP --- */
+  for (let t = 0; t <= 4; t++) {
+    const frac = t / 4;
+    const tick = document.createElement("div");
+    tick.className = "y-tick";
+    tick.textContent = formatTick(maxP * frac);
+    tick.style.bottom = frac * 100 + "%";
+    poissonYTicksEl.appendChild(tick);
+  }
+
+  /* --- Bars (x = 0..maxX) with tooltips and x-axis labels --- */
+  for (let x = 0; x <= maxX; x++) {
+    const col = document.createElement("div");
+    col.className = "bar-col";
+
+    const bar = document.createElement("div");
+    bar.className = "bar" + (x === selectedX ? " highlight" : "");
+    bar.style.height = (maxP > 0 ? (pmf[x] / maxP) * 100 : 0) + "%";
+
+    bar.addEventListener("mouseenter", (e) => showTooltip(e, x, pmf[x]));
+    bar.addEventListener("mousemove", positionTooltip);
+    bar.addEventListener("mouseleave", hideTooltip);
+
+    col.appendChild(bar);
+    poissonBarsEl.appendChild(col);
+
+    const label = document.createElement("div");
+    label.className = "bar-label";
+    label.textContent = (x % labelStep === 0 || x === maxX) ? x : "";
+    poissonLabelsEl.appendChild(label);
+  }
+
+  /* --- Mean reference line (μ = λ) ---
+     Bar x occupies ((x)/(maxX+1), (x+1)/(maxX+1)) of the plot width, so its
+     centre sits at ((x + 0.5)/(maxX+1)) * 100%. A continuous mean μ = λ is
+     mapped to ((λ + 0.5)/(maxX+1)) * 100%, which aligns exactly with the bar
+     centre when λ is an integer. */
+  const N = maxX + 1;
+  poissonMeanValueEl.textContent = lambda.toFixed(2);
+  poissonMaxXEl.textContent = maxX;
+
+  if (lambda <= maxX) {
+    const leftPct = ((lambda + 0.5) / N) * 100;
+    poissonMeanLineEl.style.left = leftPct + "%";
+    poissonMeanLineEl.style.display = "block";
+  } else {
+    poissonMeanLineEl.style.display = "none";
+  }
+}
+
+/* ---------- Poisson PMF calculator ---------- */
+function clearPoissonPmfCalculator() {
+  poissonKProbEl.textContent = "\u2014";
+  poissonKExprEl.innerHTML = "";
+  poissonKMeaningEl.textContent = "";
+}
+
+function updatePoissonPmfCalculator(lambda) {
+  const raw = poissonKInput.value.trim();
+  const k = Number(raw);
+
+  if (raw === "" || Number.isNaN(k) || !Number.isInteger(k)) {
+    poissonKErrorEl.textContent = "Please enter a whole number for k.";
+    clearPoissonPmfCalculator();
+    return;
+  }
+  if (k < 0) {
+    poissonKErrorEl.textContent = "k must be a non-negative integer (k \u2265 0).";
+    clearPoissonPmfCalculator();
+    return;
+  }
+  poissonKErrorEl.textContent = "";
+
+  const prob = poissonProb(lambda, k);
+  poissonKProbEl.textContent = formatProb(prob);
+
+  let noteHtml = "";
+  if (k <= 20) {
+    const eVal = Math.exp(-lambda);
+    const lambdaPow = Math.pow(lambda, k);
+    const fact = factorialBigInt(k);
+    noteHtml =
+      `<div class="expr-note">` +
+      `e<sup>&minus;${formatNum(lambda)}</sup> &asymp; ${formatNum(eVal)}` +
+      ` &nbsp;&middot;&nbsp; ${formatNum(lambda)}<sup>${k}</sup> = ${formatNum(lambdaPow)}` +
+      ` &nbsp;&middot;&nbsp; ${k}! = ${fact.toLocaleString("en-US")}` +
+      `</div>`;
+  }
+
+  poissonKExprEl.innerHTML =
+    `<div>P(X = ${k}) = e<sup>&minus;${formatNum(lambda)}</sup> &middot; ` +
+    `${formatNum(lambda)}<sup>${k}</sup> / ${k}! &asymp; ${formatProb(prob)}</div>` +
+    noteHtml;
+
+  poissonKMeaningEl.textContent = prob === 0
+    ? `With &lambda; = ${formatNum(lambda)}, observing exactly ${k} occurrences has a probability of essentially zero.`
+    : `With an average rate of &lambda; = ${formatNum(lambda)} per interval, there is about a ` +
+      `${formatPercent(prob)} chance of observing exactly ${k} occurrence${k === 1 ? "" : "s"} ` +
+      `in the interval.`;
+}
+
+/* ---------- Poisson CDF calculator ---------- */
+function clearPoissonCdfCalculator() {
+  poissonCdfLeEl.textContent = "\u2014";
+  poissonCdfGtEl.textContent = "\u2014";
+  poissonCdfMeaningEl.textContent = "";
+}
+
+function updatePoissonCdfCalculator(lambda) {
+  const raw = poissonKCdfInput.value.trim();
+  const k = Number(raw);
+
+  if (raw === "" || Number.isNaN(k) || !Number.isInteger(k)) {
+    poissonCdfErrorEl.textContent = "Please enter a whole number for k.";
+    clearPoissonCdfCalculator();
+    return;
+  }
+  if (k < 0) {
+    poissonCdfErrorEl.textContent = "k must be a non-negative integer (k \u2265 0).";
+    clearPoissonCdfCalculator();
+    return;
+  }
+  poissonCdfErrorEl.textContent = "";
+
+  const cdf = poissonCdf(lambda, k);
+  const tail = Math.max(0, Math.min(1, 1 - cdf));
+
+  poissonCdfLeEl.textContent = formatProb(cdf);
+  poissonCdfGtEl.textContent = formatProb(tail);
+
+  poissonCdfMeaningEl.textContent =
+    `P(X \u2264 ${k}) means the probability of observing ${k} or fewer occurrences ` +
+    `when the average rate is \u03bb = ${formatNum(lambda)} per interval. ` +
+    `Equivalently, there is about a ${formatPercent(cdf)} chance of ${k} or fewer occurrences, ` +
+    `and about a ${formatPercent(tail)} chance of more than ${k}.`;
+}
+
+function updatePoisson() {
+  const lambda = Number(poissonLambdaInput.value);
+  const x = Number(poissonXInput.value);
+
+  // Show selected values immediately, even if invalid, for clarity
+  poissonDisplayLambda.textContent = poissonLambdaInput.value;
+  poissonDisplayX.textContent = poissonXInput.value;
+
+  const error = validatePoisson(lambda, x);
+  if (error) {
+    poissonErrorEl.textContent = error;
+    poissonStatsEl.innerHTML = "";
+    poissonBarsEl.innerHTML = "";
+    poissonLabelsEl.innerHTML = "";
+    poissonYTicksEl.innerHTML = "";
+    poissonMeanLineEl.style.display = "none";
+    poissonProbEl.textContent = "\u2014";
+    poissonExprEl.innerHTML = "";
+    poissonMeaningEl.textContent = "";
+    poissonKErrorEl.textContent = "";
+    poissonCdfErrorEl.textContent = "";
+    clearPoissonPmfCalculator();
+    clearPoissonCdfCalculator();
+    hideTooltip();
+    return;
+  }
+  poissonErrorEl.textContent = "";
+
+  const maxX = poissonDisplayMax(lambda);
+  const pmf = poissonPmfArray(lambda, maxX);
+
+  /* ---- Chart: bars, y-ticks, mean line, tooltips ---- */
+  renderPoissonStats(lambda);
+  renderPoissonChart(lambda, maxX, pmf, x);
+
+  /* ----- Result box: P(X = x) for the chart's selected x ----- */
+  const prob = poissonProb(lambda, x);
+  poissonProbEl.textContent = formatProb(prob);
+
+  let noteHtml = "";
+  if (x <= 20) {
+    const eVal = Math.exp(-lambda);
+    const lambdaPow = Math.pow(lambda, x);
+    const fact = factorialBigInt(x);
+    noteHtml =
+      `<div class="expr-note">` +
+      `e<sup>&minus;${formatNum(lambda)}</sup> &asymp; ${formatNum(eVal)}` +
+      ` &nbsp;&middot;&nbsp; ${formatNum(lambda)}<sup>${x}</sup> = ${formatNum(lambdaPow)}` +
+      ` &nbsp;&middot;&nbsp; ${x}! = ${fact.toLocaleString("en-US")}` +
+      `</div>`;
+  }
+
+  poissonExprEl.innerHTML =
+    `<div>P(X = ${x}) = e<sup>&minus;${formatNum(lambda)}</sup> &middot; ` +
+    `${formatNum(lambda)}<sup>${x}</sup> / ${x}! &asymp; ${formatProb(prob)}</div>` +
+    noteHtml;
+
+  poissonMeaningEl.textContent = prob === 0
+    ? `With &lambda; = ${formatNum(lambda)}, observing exactly ${x} occurrences has a probability of essentially zero.`
+    : `With an average rate of &lambda; = ${formatNum(lambda)} per interval, there is about a ` +
+      `${formatPercent(prob)} chance of observing exactly ${x} occurrence${x === 1 ? "" : "s"} ` +
+      `in the interval.`;
+
+  /* ----- PMF calculator card (independent k) ----- */
+  updatePoissonPmfCalculator(lambda);
+
+  /* ----- CDF calculator card (independent k) ----- */
+  updatePoissonCdfCalculator(lambda);
+}
+
+[poissonLambdaInput, poissonXInput, poissonKInput, poissonKCdfInput].forEach((input) => {
+  input.addEventListener("input", updatePoisson);
+});
+
+/* ---------------------------------------------------------
+   Geometric module
+   --------------------------------------------------------- */
+const geoPInput = document.getElementById("geo-input-p");
+const geoKInput = document.getElementById("geo-input-k");
+const geoKCdfInput = document.getElementById("geo-input-k-cdf");
+
+const geoErrorEl = document.getElementById("geo-error");
+const geoKErrorEl = document.getElementById("geo-k-error");
+const geoCdfErrorEl = document.getElementById("geo-cdf-error");
+
+const geoDisplayP = document.getElementById("geo-display-p");
+
+const geoStatsEl = document.getElementById("geo-stats");
+const geoBarsEl = document.getElementById("geo-bars");
+const geoLabelsEl = document.getElementById("geo-labels");
+const geoYTicksEl = document.getElementById("geo-y-ticks");
+const geoMeanLineEl = document.getElementById("geo-mean-line");
+const geoMeanValueEl = document.getElementById("geo-mean-value");
+const geoMaxXEl = document.getElementById("geo-max-x");
+const geoTailEl = document.getElementById("geo-tail");
+
+const geoKProbEl = document.getElementById("geo-k-probability");
+const geoKExprEl = document.getElementById("geo-k-expression");
+const geoKMeaningEl = document.getElementById("geo-k-meaning");
+
+const geoCdfLeEl = document.getElementById("geo-cdf-le");
+const geoCdfGtEl = document.getElementById("geo-cdf-gt");
+const geoCdfMeaningEl = document.getElementById("geo-cdf-meaning");
+
+/**
+ * Chooses a display range for the geometric chart automatically, based on p.
+ * We want n such that P(X > n) = (1-p)^n <= 0.001, so that the shown bars
+ * capture at least 99.9% of the probability mass:
+ *   n >= ln(0.001) / ln(1 - p)
+ * The result is clamped to [10, 200] to keep the chart readable at both ends.
+ */
+function geometricDisplayMax(p) {
+  if (p >= 1) return 10;
+  const n = Math.ceil(Math.log(0.001) / Math.log(1 - p));
+  return Math.min(200, Math.max(10, n));
+}
+
+/**
+ * Computes the geometric PMF for x = 1..n.
+ *   P(X = x) = (1 - p)^(x - 1) * p
+ * The returned array is indexed by x (index 0 is unused).
+ */
+function geometricPmf(p, n) {
+  const pmf = new Array(n + 1).fill(0);
+  const q = 1 - p;
+  let qPow = 1;                 // q^(x-1), starting at x = 1
+  for (let x = 1; x <= n; x++) {
+    pmf[x] = qPow * p;
+    qPow *= q;
+  }
+  return pmf;
+}
+
+function validateGeometric(p) {
+  if (Number.isNaN(p) || p <= 0 || p > 1) {
+    return "Probability of success (p) must be greater than 0 and at most 1.";
+  }
+  return "";
+}
+
+/* ---------- Geometric stats cards ---------- */
+function renderGeometricStats(p) {
+  const mean = 1 / p;                            // E[X] = 1/p
+  const variance = (1 - p) / (p * p);            // Var(X) = (1-p)/p^2
+  const sd = Math.sqrt(1 - p) / p;               // sqrt(1-p)/p
+  const secondMoment = variance + mean * mean;   // E[X^2] = Var(X) + (E[X])^2
+  // Skewness is only finite when p < 1 (variance > 0).
+  const skewness = p < 1 ? (2 - p) / Math.sqrt(1 - p) : NaN;
+
+  const skewText = Number.isFinite(skewness) ? skewness.toFixed(4) : "undefined";
+
+  geoStatsEl.innerHTML = `
+    <div class="stat">
+      <div class="label">Mean &nbsp;(1/p)</div>
+      <div class="value">${mean.toFixed(4)}</div>
+    </div>
+    <div class="stat">
+      <div class="label">Variance &nbsp;((1&minus;p)/p&sup2;)</div>
+      <div class="value">${variance.toFixed(4)}</div>
+    </div>
+    <div class="stat">
+      <div class="label">Std. deviation &nbsp;(&radic;(1&minus;p)/p)</div>
+      <div class="value">${sd.toFixed(4)}</div>
+    </div>
+    <div class="stat">
+      <div class="label">Second moment &nbsp;E[X&sup2;]</div>
+      <div class="value">${secondMoment.toFixed(4)}</div>
+    </div>
+    <div class="stat">
+      <div class="label">Skewness &nbsp;(2&minus;p)/&radic;(1&minus;p)</div>
+      <div class="value">${skewText}</div>
+    </div>
+  `;
+}
+
+/**
+ * Renders the Geometric PMF bar chart.
+ *   - X-axis: number of trials until the first success (x = 1..n)
+ *   - Y-axis: probability P(X = x)
+ *   - Dashed red reference line at the mean (mu = 1/p)
+ *   - Hover tooltip: "X = x" and "P(X = x) = probability"
+ * The display range n is chosen automatically from p, so the chart always
+ * updates cleanly when p changes.
+ */
+function renderGeometricChart(p, n, pmf) {
+  hideTooltip();
+
+  geoBarsEl.innerHTML = "";
+  geoLabelsEl.innerHTML = "";
+  geoYTicksEl.innerHTML = "";
+
+  let maxP = 0;
+  for (let x = 1; x <= n; x++) maxP = Math.max(maxP, pmf[x]);
+
+  const labelStep = Math.max(1, Math.ceil(n / 20));
+
+  /* --- Y-axis ticks: 0%, 25%, 50%, 75%, 100% of maxP --- */
+  for (let t = 0; t <= 4; t++) {
+    const frac = t / 4;
+    const tick = document.createElement("div");
+    tick.className = "y-tick";
+    tick.textContent = formatTick(maxP * frac);
+    tick.style.bottom = frac * 100 + "%";
+    geoYTicksEl.appendChild(tick);
+  }
+
+  /* --- Bars (x = 1..n) with tooltips and x-axis labels --- */
+  for (let x = 1; x <= n; x++) {
+    const col = document.createElement("div");
+    col.className = "bar-col";
+
+    const bar = document.createElement("div");
+    bar.className = "bar";
+    bar.style.height = (maxP > 0 ? (pmf[x] / maxP) * 100 : 0) + "%";
+
+    bar.addEventListener("mouseenter", (e) => showTooltip(e, x, pmf[x]));
+    bar.addEventListener("mousemove", positionTooltip);
+    bar.addEventListener("mouseleave", hideTooltip);
+
+    col.appendChild(bar);
+    geoBarsEl.appendChild(col);
+
+    const label = document.createElement("div");
+    label.className = "bar-label";
+    label.textContent = (x % labelStep === 0 || x === n) ? x : "";
+    geoLabelsEl.appendChild(label);
+  }
+
+  /* --- Mean reference line (mu = 1/p) ---
+     Bar x occupies the horizontal slice ((x-1)/n, x/n) of the plot width,
+     so its centre sits at ((x - 0.5)/n) * 100%. A continuous mean value mu
+     is mapped to ((mu - 0.5)/n) * 100% so the line passes through the correct
+     horizontal position relative to the bars. */
+  const mean = 1 / p;
+  geoMeanValueEl.textContent = mean.toFixed(2);
+
+  if (mean <= n) {
+    const leftPct = ((mean - 0.5) / n) * 100;
+    geoMeanLineEl.style.left = leftPct + "%";
+    geoMeanLineEl.style.display = "block";
+  } else {
+    geoMeanLineEl.style.display = "none";
+  }
+
+  /* --- Display range and remaining tail probability beyond x = n --- */
+  geoMaxXEl.textContent = n;
+  geoTailEl.textContent = formatProb(Math.pow(1 - p, n));
+}
+
+/* ---------- Geometric PMF calculator ---------- */
+function clearGeometricPmfCalculator() {
+  geoKProbEl.textContent = "\u2014";
+  geoKExprEl.innerHTML = "";
+  geoKMeaningEl.textContent = "";
+}
+
+function updateGeometricPmfCalculator(p) {
+  const raw = geoKInput.value.trim();
+  const k = Number(raw);
+
+  if (raw === "" || Number.isNaN(k) || !Number.isInteger(k)) {
+    geoKErrorEl.textContent = "Please enter a whole number for k.";
+    clearGeometricPmfCalculator();
+    return;
+  }
+  if (k < 1) {
+    geoKErrorEl.textContent = "k must be a positive integer (k \u2265 1).";
+    clearGeometricPmfCalculator();
+    return;
+  }
+  geoKErrorEl.textContent = "";
+
+  const q = 1 - p;
+  const qPow = Math.pow(q, k - 1);
+  const prob = qPow * p;
+
+  geoKProbEl.textContent = formatProb(prob);
+
+  geoKExprEl.innerHTML =
+    `<div>P(X = ${k}) = (1 &minus; ${formatNum(p)})<sup>${k - 1}</sup> &middot; ${formatNum(p)} &asymp; ${formatProb(prob)}</div>` +
+    `<div class="expr-note">where (1 &minus; p) = ${formatNum(q)}, and ${formatNum(q)}<sup>${k - 1}</sup> &asymp; ${formatProb(qPow)}</div>`;
+
+  geoKMeaningEl.textContent = prob === 0
+    ? `With p = ${formatNum(p)}, the probability that the first success occurs exactly on trial ${k} is essentially zero.`
+    : `There is about a ${formatPercent(prob)} chance that the first success occurs exactly on trial ${k} when each trial succeeds independently with probability ${formatNum(p)}.`;
+}
+
+/* ---------- Geometric CDF calculator ---------- */
+function clearGeometricCdfCalculator() {
+  geoCdfLeEl.textContent = "\u2014";
+  geoCdfGtEl.textContent = "\u2014";
+  geoCdfMeaningEl.textContent = "";
+}
+
+function updateGeometricCdfCalculator(p) {
+  const raw = geoKCdfInput.value.trim();
+  const k = Number(raw);
+
+  if (raw === "" || Number.isNaN(k) || !Number.isInteger(k)) {
+    geoCdfErrorEl.textContent = "Please enter a whole number for k.";
+    clearGeometricCdfCalculator();
+    return;
+  }
+  if (k < 1) {
+    geoCdfErrorEl.textContent = "k must be a positive integer (k \u2265 1).";
+    clearGeometricCdfCalculator();
+    return;
+  }
+  geoCdfErrorEl.textContent = "";
+
+  const q = 1 - p;
+  const tail = Math.pow(q, k);            // P(X > k) = (1-p)^k
+  let cdf = 1 - tail;                     // P(X <= k) = 1 - (1-p)^k
+  cdf = Math.min(1, Math.max(0, cdf));    // guard against floating-point drift
+
+  geoCdfLeEl.textContent = formatProb(cdf);
+  geoCdfGtEl.textContent = formatProb(tail);
+
+  geoCdfMeaningEl.textContent =
+    `P(X \u2264 ${k}) means the probability that the first success occurs within ${k} trials ` +
+    `when each trial succeeds independently with probability ${formatNum(p)}. ` +
+    `Equivalently, there is about a ${formatPercent(cdf)} chance of succeeding within ${k} trials, ` +
+    `and about a ${formatPercent(tail)} chance that the first success takes more than ${k} trials.`;
+}
+
+function updateGeometric() {
+  const p = Number(geoPInput.value);
+
+  // Show selected values immediately, even if invalid, for clarity
+  geoDisplayP.textContent = geoPInput.value;
+
+  const error = validateGeometric(p);
+  if (error) {
+    geoErrorEl.textContent = error;
+    geoStatsEl.innerHTML = "";
+    geoBarsEl.innerHTML = "";
+    geoLabelsEl.innerHTML = "";
+    geoYTicksEl.innerHTML = "";
+    geoMeanLineEl.style.display = "none";
+    geoMaxXEl.textContent = "\u2014";
+    geoTailEl.textContent = "\u2014";
+    geoKErrorEl.textContent = "";
+    geoCdfErrorEl.textContent = "";
+    clearGeometricPmfCalculator();
+    clearGeometricCdfCalculator();
+    hideTooltip();
+    return;
+  }
+  geoErrorEl.textContent = "";
+
+  // The display range is derived automatically from p — no user input needed.
+  const n = geometricDisplayMax(p);
+  const pmf = geometricPmf(p, n);
+
+  renderGeometricStats(p);
+  renderGeometricChart(p, n, pmf);
+  updateGeometricPmfCalculator(p);
+  updateGeometricCdfCalculator(p);
+}
+
+[geoPInput, geoKInput, geoKCdfInput].forEach((input) => {
+  input.addEventListener("input", updateGeometric);
+});
+
+/* ---------------------------------------------------------
+   Initial render for all modules
+   --------------------------------------------------------- */
+updateAll();
+updatePoisson();
+updateGeometric();
+</script>
+
+</body>
+</html>
